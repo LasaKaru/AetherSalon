@@ -28,6 +28,21 @@ Security features:
 - Auto-lock after inactivity. It never locks in the middle of a sale. Press **Ctrl+Shift+L** to lock straight away.
 - An audit trail of sensitive actions.
 
+## Screenshots
+
+| | |
+|---|---|
+| ![Dashboard](docs/screenshots/03-dashboard.png) **Dashboard**, one per role | ![Calendar](docs/screenshots/04-calendar.png) **Calendar** with live waitlist |
+| ![Checkout](docs/screenshots/05-checkout.png) **Checkout** opened from an appointment | ![Clients](docs/screenshots/06-clients.png) **Client profile** with allergy alert |
+| ![Team performance](docs/screenshots/09-team-performance.png) **Team performance** | ![Services](docs/screenshots/10-services.png) **Services** with product cost and margin |
+| ![Inventory](docs/screenshots/11-inventory.png) **Inventory**, retail and back-bar | ![Reorder](docs/screenshots/12-inventory-reorder.png) **Reorder suggestions** |
+| ![Purchasing](docs/screenshots/13-purchasing.png) **Purchase orders** | ![Memberships](docs/screenshots/15-marketing-memberships.png) **Memberships** |
+| ![Reports](docs/screenshots/16-reports.png) **Reports** with chart and export | ![Cash up](docs/screenshots/17-cash-up.png) **Cash up** |
+| ![Receipt designer](docs/screenshots/20-settings-receipts.png) **Receipt designer**, live preview | ![Roles](docs/screenshots/21-settings-roles.png) **Roles & permissions** |
+| ![Dark dashboard](docs/screenshots/22-dark-dashboard.png) **Dark theme** | ![Dark checkout](docs/screenshots/24-dark-checkout.png) **Dark theme**, checkout |
+
+More in [docs/screenshots](docs/screenshots). These were captured from the real app running the demo data. They were rendered without the Windows system fonts: text uses a Segoe UI stand-in and icons use Microsoft's open-source Fluent System Icons. On Windows, type and icons look slightly crisper.
+
 ## Getting started
 
 Requirements: Windows 10 (version 2004) or later and the [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0).
