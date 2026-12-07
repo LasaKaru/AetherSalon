@@ -1,0 +1,73 @@
+<UserControl x:Class="AetherSalon.Desktop.Views.Dialogs.MembershipPlanEditorView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:b="clr-namespace:AetherSalon.Desktop.Behaviors">
+    <StackPanel Margin="24,4,24,22">
+        <TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" b:Field.Hint="Membership name (e.g. Blow-dry Club)" b:Field.AutoFocus="True" FontSize="15"/>
+        <TextBox Text="{Binding Description, UpdateSourceTrigger=PropertyChanged}" b:Field.Hint="What members get" Margin="0,8,0,0"/>
+        <UniformGrid Columns="2" Margin="0,14,0,0">
+            <StackPanel Margin="0,0,6,0">
+                <TextBlock Style="{StaticResource Text.Caption}" Text="Fee" Margin="0,0,0,4"/>
+                <TextBox Text="{Binding Fee, Converter={StaticResource DecimalText}}" b:Anim.SelectAllOnFocus="True"/>
+            </StackPanel>
+            <StackPanel Margin="6,0,0,0">
+                <TextBlock Style="{StaticResource Text.Caption}" Text="Billed every (months)" Margin="0,0,0,4"/>
+                <ComboBox ItemsSource="{Binding Intervals}" SelectedItem="{Binding IntervalMonths}"/>
+            </StackPanel>
+        </UniformGrid>
+        <UniformGrid Columns="3" Margin="0,10,0,0">
+            <StackPanel Margin="0,0,6,0">
+                <TextBlock Style="{StaticResource Text.Caption}" Text="Service discount %" Margin="0,0,0,4"/>
+                <TextBox Text="{Binding ServiceDiscount, Converter={StaticResource DecimalText}}" b:Anim.SelectAllOnFocus="True"/>
+            </StackPanel>
+            <StackPanel Margin="6,0,6,0">
+                <TextBlock Style="{StaticResource Text.Caption}" Text="Retail discount %" Margin="0,0,0,4"/>
+                <TextBox Text="{Binding RetailDiscount, Converter={StaticResource DecimalText}}" b:Anim.SelectAllOnFocus="True"/>
+            </StackPanel>
+            <StackPanel Margin="6,0,0,0">
+                <TextBlock Style="{StaticResource Text.Caption}" Text="Loyalty points ×" Margin="0,0,0,4"/>
+                <TextBox Text="{Binding LoyaltyMultiplier, Converter={StaticResource DecimalText}}" b:Anim.SelectAllOnFocus="True"/>
+            </StackPanel>
+        </UniformGrid>
+        <TextBlock Style="{StaticResource Text.Label}" Text="INCLUDED EACH PERIOD" Margin="0,16,0,6"/>
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="80"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <TextBox Text="{Binding IncludedQuantity}" b:Anim.SelectAllOnFocus="True"/>
+            <ComboBox Grid.Column="1" Margin="8,0,0,0" ItemsSource="{Binding ServiceOptions}" SelectedItem="{Binding IncludedService}" DisplayMemberPath="Name"/>
+        </Grid>
+        <TextBlock Style="{StaticResource Text.Caption}" Text="Card colour" Margin="0,14,0,6"/>
+        <ItemsControl ItemsSource="{Binding Swatches}">
+            <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <Button Width="28" Height="28" Margin="0,0,8,0" Cursor="Hand"
+                            Command="{Binding DataContext.PickColorCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Grid>
+                                    <Ellipse Fill="{Binding Converter={StaticResource HexBrush}}"/>
+                                    <Ellipse Stroke="{DynamicResource App.Text}" StrokeThickness="2" Margin="-3">
+                                        <Ellipse.Visibility>
+                                            <MultiBinding Converter="{StaticResource SameText}">
+                                                <Binding/>
+                                                <Binding Path="DataContext.Color" RelativeSource="{RelativeSource AncestorType=UserControl}"/>
+                                            </MultiBinding>
+                                        </Ellipse.Visibility>
+                                    </Ellipse>
+                                </Grid>
+                            </ControlTemplate>
+                        </Button.Template>
+                    </Button>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <CheckBox Style="{StaticResource Switch}" Content="Available to sell" IsChecked="{Binding IsActive}" Margin="0,14,0,0"/>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,22,0,0">
+            <Button Style="{StaticResource Button.Ghost}" Content="Cancel" Command="{Binding CancelCommand}" Margin="0,0,8,0"/>
+            <Button Style="{StaticResource Button.Primary}" Content="Save membership" Command="{Binding SaveCommand}"/>
+        </StackPanel>
+    </StackPanel>
+</UserControl>

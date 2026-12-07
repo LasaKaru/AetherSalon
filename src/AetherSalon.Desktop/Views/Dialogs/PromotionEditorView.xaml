@@ -1,0 +1,51 @@
+<UserControl x:Class="AetherSalon.Desktop.Views.Dialogs.PromotionEditorView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:b="clr-namespace:AetherSalon.Desktop.Behaviors">
+    <StackPanel Margin="24,4,24,22">
+        <TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" b:Field.Hint="Promotion name (e.g. Spring refresh)" b:Field.AutoFocus="True" FontSize="15"/>
+        <DockPanel Margin="0,8,0,0">
+            <Button DockPanel.Dock="Right" Style="{StaticResource Button.Ghost}" Content="Generate" Command="{Binding GenerateCommand}" Margin="6,0,0,0"/>
+            <TextBox Text="{Binding Code, UpdateSourceTrigger=PropertyChanged}" b:Field.Hint="Code clients type at checkout" CharacterCasing="Upper" FontFamily="Consolas"/>
+        </DockPanel>
+        <Grid Margin="0,12,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <ListBox Style="{StaticResource ChipList}" ItemsSource="{Binding Types}" SelectedItem="{Binding Type}" VerticalAlignment="Center"/>
+            <StackPanel Grid.Column="1" Margin="6,0,6,0">
+                <TextBlock Style="{StaticResource Text.Caption}" Text="Value" Margin="0,0,0,4"/>
+                <TextBox Text="{Binding Value, Converter={StaticResource DecimalText}}" b:Anim.SelectAllOnFocus="True"/>
+            </StackPanel>
+            <StackPanel Grid.Column="2" Margin="6,0,0,0">
+                <TextBlock Style="{StaticResource Text.Caption}" Text="Minimum spend" Margin="0,0,0,4"/>
+                <TextBox Text="{Binding MinimumSpend, Converter={StaticResource DecimalText}}" b:Anim.SelectAllOnFocus="True"/>
+            </StackPanel>
+        </Grid>
+        <WrapPanel Margin="0,12,0,0">
+            <CheckBox Style="{StaticResource Switch}" Content="Services" IsChecked="{Binding AppliesToServices}" Margin="0,0,20,0"/>
+            <CheckBox Style="{StaticResource Switch}" Content="Retail" IsChecked="{Binding AppliesToRetail}"/>
+        </WrapPanel>
+        <UniformGrid Columns="3" Margin="0,12,0,0">
+            <StackPanel Margin="0,0,6,0">
+                <TextBlock Style="{StaticResource Text.Caption}" Text="Starts" Margin="0,0,0,4"/>
+                <DatePicker SelectedDate="{Binding StartsOn}"/>
+            </StackPanel>
+            <StackPanel Margin="6,0,6,0">
+                <TextBlock Style="{StaticResource Text.Caption}" Text="Ends" Margin="0,0,0,4"/>
+                <DatePicker SelectedDate="{Binding EndsOn}"/>
+            </StackPanel>
+            <StackPanel Margin="6,0,0,0">
+                <TextBlock Style="{StaticResource Text.Caption}" Text="Max uses (blank = unlimited)" Margin="0,0,0,4"/>
+                <TextBox Text="{Binding MaxUses, UpdateSourceTrigger=PropertyChanged}"/>
+            </StackPanel>
+        </UniformGrid>
+        <CheckBox Style="{StaticResource Switch}" Content="Active" IsChecked="{Binding IsActive}" Margin="0,14,0,0"/>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,22,0,0">
+            <Button Style="{StaticResource Button.Ghost}" Content="Cancel" Command="{Binding CancelCommand}" Margin="0,0,8,0"/>
+            <Button Style="{StaticResource Button.Primary}" Content="Save promotion" Command="{Binding SaveCommand}"/>
+        </StackPanel>
+    </StackPanel>
+</UserControl>

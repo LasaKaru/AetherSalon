@@ -1,0 +1,239 @@
+<UserControl x:Class="AetherSalon.Desktop.Views.MarketingView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:b="clr-namespace:AetherSalon.Desktop.Behaviors"
+             xmlns:ctl="clr-namespace:AetherSalon.Desktop.Controls">
+    <DockPanel Margin="28,4,24,20">
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,14" LastChildFill="False">
+            <ListBox Style="{StaticResource ChipList}" ItemsSource="{Binding Tabs}" SelectedItem="{Binding Tab}"/>
+            <CheckBox DockPanel.Dock="Right" Content="Show inactive" IsChecked="{Binding ShowInactive}" VerticalAlignment="Center"/>
+        </DockPanel>
+
+        <Grid>
+            <!-- ═══ Win-back ═══ -->
+            <Grid Visibility="{Binding Tab, Converter={StaticResource Equals}, ConverterParameter=Win-back}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="18"/>
+                    <ColumnDefinition Width="380"/>
+                </Grid.ColumnDefinitions>
+                <DockPanel>
+                    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                            <TextBlock Text="Overdue by more than" VerticalAlignment="Center" Margin="0,0,8,0" Foreground="{DynamicResource App.TextMuted}"/>
+                            <TextBox Text="{Binding OverdueDays, UpdateSourceTrigger=LostFocus}" Width="60" b:Anim.SelectAllOnFocus="True"/>
+                            <TextBlock Text="days" VerticalAlignment="Center" Margin="8,0,0,0" Foreground="{DynamicResource App.TextMuted}"/>
+                        </StackPanel>
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource Text.H3}" Text="Regulars who haven't rebooked"/>
+                            <TextBlock Style="{StaticResource Text.Caption}" Text="Past their usual visit rhythm, opted in to marketing and nothing in the book."/>
+                        </StackPanel>
+                    </DockPanel>
+                    <Border Style="{StaticResource Card.Flat}" Padding="6">
+                        <Grid>
+                            <DataGrid ItemsSource="{Binding Campaign}" IsReadOnly="False">
+                                <DataGrid.Columns>
+                                    <DataGridTemplateColumn Width="44">
+                                        <DataGridTemplateColumn.Header>
+                                            <CheckBox Command="{Binding DataContext.ToggleAllCampaignCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" ToolTip="Select all"/>
+                                        </DataGridTemplateColumn.Header>
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate><CheckBox IsChecked="{Binding IsSelected, UpdateSourceTrigger=PropertyChanged}" HorizontalAlignment="Center" VerticalAlignment="Center"/></DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                    <DataGridTextColumn Header="CLIENT" Binding="{Binding Client.FullName}" Width="*" IsReadOnly="True"/>
+                                    <DataGridTextColumn Header="LAST VISIT" Binding="{Binding LastVisitText}" Width="110" IsReadOnly="True"/>
+                                    <DataGridTextColumn Header="VISITS" Binding="{Binding Client.VisitCount}" Width="70" IsReadOnly="True"/>
+                                    <DataGridTextColumn Header="LIFETIME" Binding="{Binding Client.LifetimeSpend, Converter={StaticResource Money}}" Width="100" IsReadOnly="True"/>
+                                    <DataGridTextColumn Header="VIA" Binding="{Binding Client.PreferredChannel}" Width="90" IsReadOnly="True"/>
+                                    <DataGridTemplateColumn Width="130">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                                    <Button Style="{StaticResource Button.Icon}" Content="&#xE8BD;" ToolTip="Open WhatsApp with the message"
+                                                            Command="{Binding DataContext.WhatsAppCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
+                                                    <Button Style="{StaticResource Button.Icon}" Content="&#xE787;" ToolTip="Book now"
+                                                            Command="{Binding DataContext.BookClientCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
+                                                    <Button Style="{StaticResource Button.Icon}" Content="&#xE77B;" ToolTip="Open profile"
+                                                            Command="{Binding DataContext.OpenClientCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
+                                                </StackPanel>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                            <TextBlock Style="{StaticResource Text.Muted}" Text="Everyone's booked in. Nice work!" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                       Visibility="{Binding Campaign.Count, Converter={StaticResource HasValueToVis}, ConverterParameter=invert}"/>
+                        </Grid>
+                    </Border>
+                </DockPanel>
+                <Border Grid.Column="2" Style="{StaticResource Card}" Padding="20" VerticalAlignment="Top">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource Text.H3}" Text="Message"/>
+                        <TextBlock Style="{StaticResource Text.Caption}" TextWrapping="Wrap" Margin="0,4,0,10" Text="Placeholders: {ClientFirstName}, {ClientName}, {Points}, {BusinessName}"/>
+                        <TextBox Style="{StaticResource TextBox.Multiline}" Text="{Binding CampaignMessage, UpdateSourceTrigger=PropertyChanged}" MinHeight="110"/>
+                        <TextBlock Style="{StaticResource Text.Label}" Text="PREVIEW" Margin="0,14,0,6"/>
+                        <Border Background="{DynamicResource App.SuccessSoft}" CornerRadius="14,14,14,4" Padding="14,10">
+                            <TextBlock Text="{Binding CampaignPreview}" TextWrapping="Wrap" Foreground="{DynamicResource App.Text}"/>
+                        </Border>
+                        <Border Style="{StaticResource Divider}" Margin="0,16"/>
+                        <TextBlock Foreground="{DynamicResource App.TextMuted}" TextWrapping="Wrap">
+                            <Run Text="{Binding SelectedCampaignCount, Mode=OneWay}" FontWeight="SemiBold" Foreground="{DynamicResource App.Text}"/><Run Text=" clients selected · typical visit worth "/>
+                            <Run Text="{Binding CampaignValue, Mode=OneWay, Converter={StaticResource Money}}" FontWeight="SemiBold" Foreground="{DynamicResource Brand}"/><Run Text=" in total"/>
+                        </TextBlock>
+                        <Button Style="{StaticResource Button.Primary}" Content="Send to selected" Command="{Binding SendCampaignCommand}" Margin="0,14,0,0" HorizontalAlignment="Stretch"/>
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- ═══ Packages ═══ -->
+            <DockPanel Visibility="{Binding Tab, Converter={StaticResource Equals}, ConverterParameter=Packages}">
+                <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12" LastChildFill="False">
+                    <TextBlock Style="{StaticResource Text.Muted}" Text="Prepaid bundles sold at checkout and redeemed against future visits." VerticalAlignment="Center"/>
+                    <Button DockPanel.Dock="Right" Style="{StaticResource Button.Primary}" Content="New package" Command="{Binding NewPackageCommand}" IsEnabled="{Binding CanEdit}"/>
+                </DockPanel>
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <ItemsControl ItemsSource="{Binding Packages}">
+                        <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Style="{StaticResource Card}" Width="320" Margin="0,0,16,16" Padding="0" b:Anim.FadeInOnLoad="True">
+                                    <StackPanel>
+                                        <Border Background="{DynamicResource Brand.Gradient}" CornerRadius="16,16,0,0" Padding="18,16">
+                                            <DockPanel>
+                                                <Button DockPanel.Dock="Right" Style="{StaticResource Button.Icon}" Content="&#xE70F;" Foreground="White" ToolTip="Edit"
+                                                        Command="{Binding DataContext.EditPackageCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
+                                                <StackPanel>
+                                                    <TextBlock Text="{Binding Package.Name}" FontWeight="SemiBold" FontSize="16" Foreground="White"/>
+                                                    <TextBlock Text="{Binding Package.Price, Converter={StaticResource Money}}" FontSize="24" FontWeight="Bold" Foreground="White" Margin="0,4,0,0"/>
+                                                </StackPanel>
+                                            </DockPanel>
+                                        </Border>
+                                        <StackPanel Margin="18,14">
+                                            <TextBlock Text="{Binding ItemsText}" TextWrapping="Wrap" Foreground="{DynamicResource App.Text}"/>
+                                            <TextBlock Margin="0,8,0,0" FontSize="12.5" Foreground="{DynamicResource App.Success}" FontWeight="SemiBold"
+                                                       Visibility="{Binding Saving, Converter={StaticResource HasValueToVis}}">
+                                                <Run Text="Saves "/><Run Text="{Binding Saving, Mode=OneWay, Converter={StaticResource Money}}"/>
+                                            </TextBlock>
+                                            <TextBlock Style="{StaticResource Text.Caption}" Margin="0,4,0,0" Text="{Binding Package.ValidityDays, StringFormat='Valid for {0} days'}"/>
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+            </DockPanel>
+
+            <!-- ═══ Memberships ═══ -->
+            <DockPanel Visibility="{Binding Tab, Converter={StaticResource Equals}, ConverterParameter=Memberships}">
+                <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12" LastChildFill="False">
+                    <TextBlock VerticalAlignment="Center" Foreground="{DynamicResource App.TextMuted}">
+                        <Run Text="Recurring revenue "/><Run Text="{Binding MembershipMonthlyRevenue, Mode=OneWay, Converter={StaticResource Money}}" FontWeight="SemiBold" Foreground="{DynamicResource App.Text}"/><Run Text=" / month · memberships are sold from Checkout"/>
+                    </TextBlock>
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                        <Button Style="{StaticResource Button.Secondary}" Content="Run renewals" Command="{Binding RunRenewalsCommand}" Margin="0,0,8,0" IsEnabled="{Binding CanEdit}"/>
+                        <Button Style="{StaticResource Button.Primary}" Content="New membership" Command="{Binding NewPlanCommand}" IsEnabled="{Binding CanEdit}"/>
+                    </StackPanel>
+                </DockPanel>
+                <ItemsControl DockPanel.Dock="Top" ItemsSource="{Binding Plans}">
+                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Style="{StaticResource Card}" Width="290" Margin="0,0,14,14" Padding="18" b:Anim.FadeInOnLoad="True">
+                                <StackPanel>
+                                    <DockPanel>
+                                        <Border DockPanel.Dock="Left" Width="10" CornerRadius="5" Background="{Binding Color, Converter={StaticResource HexBrush}}" Margin="0,0,12,0"/>
+                                        <Button DockPanel.Dock="Right" Style="{StaticResource Button.Icon}" Content="&#xE70F;" ToolTip="Edit"
+                                                Command="{Binding DataContext.EditPlanCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="15" Foreground="{DynamicResource App.Text}"/>
+                                            <TextBlock Foreground="{DynamicResource App.TextMuted}"><Run Text="{Binding Fee, Mode=OneWay, Converter={StaticResource Money}}" FontWeight="SemiBold"/><Run Text=" every "/><Run Text="{Binding BillingIntervalMonths, Mode=OneWay}"/><Run Text=" mo"/></TextBlock>
+                                        </StackPanel>
+                                    </DockPanel>
+                                    <TextBlock FontSize="12.5" Foreground="{DynamicResource App.TextMuted}" Margin="0,10,0,0" TextWrapping="Wrap">
+                                        <Run Text="{Binding ServiceDiscountPercent, Mode=OneWay}"/><Run Text="% off services · "/><Run Text="{Binding RetailDiscountPercent, Mode=OneWay}"/><Run Text="% off retail · "/>
+                                        <Run Text="{Binding IncludedQuantityPerPeriod, Mode=OneWay}"/><Run Text=" included · ×"/><Run Text="{Binding LoyaltyMultiplier, Mode=OneWay}"/><Run Text=" points"/>
+                                    </TextBlock>
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <Border Style="{StaticResource Card.Flat}" Padding="6">
+                    <DataGrid ItemsSource="{Binding Members}">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="MEMBER" Binding="{Binding Client.FullName}" Width="*"/>
+                            <DataGridTextColumn Header="PLAN" Binding="{Binding Membership.Plan.Name}" Width="170"/>
+                            <DataGridTextColumn Header="SINCE" Binding="{Binding Membership.StartDate, StringFormat='{}{0:d MMM yyyy}'}" Width="120"/>
+                            <DataGridTextColumn Header="NEXT BILLING" Binding="{Binding Membership.NextBillingDate, StringFormat='{}{0:d MMM yyyy}'}" Width="130"/>
+                            <DataGridTextColumn Header="CREDITS" Binding="{Binding Membership.CreditsRemaining}" Width="80"/>
+                            <DataGridTemplateColumn Width="170">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                            <Button Style="{StaticResource Button.Ghost}" Content="Pause" MinHeight="30" Padding="10,0"
+                                                    Command="{Binding DataContext.PauseMemberCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
+                                            <Button Style="{StaticResource Button.Ghost}" Content="Cancel" MinHeight="30" Padding="10,0"
+                                                    Command="{Binding DataContext.CancelMemberCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Border>
+            </DockPanel>
+
+            <!-- ═══ Gift cards ═══ -->
+            <DockPanel Visibility="{Binding Tab, Converter={StaticResource Equals}, ConverterParameter='Gift cards'}">
+                <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+                    <Button DockPanel.Dock="Right" Style="{StaticResource Button.Primary}" Content="Issue complimentary card" Command="{Binding IssueGiftCardCommand}" IsEnabled="{Binding CanEdit}"/>
+                    <TextBlock DockPanel.Dock="Right" VerticalAlignment="Center" Margin="0,0,16,0" Foreground="{DynamicResource App.TextMuted}">
+                        <Run Text="Outstanding balance "/><Run Text="{Binding GiftCardLiability, Mode=OneWay, Converter={StaticResource Money}}" FontWeight="SemiBold" Foreground="{DynamicResource App.Text}"/>
+                    </TextBlock>
+                    <TextBox Style="{StaticResource TextBox.Search}" Text="{Binding GiftSearch, UpdateSourceTrigger=PropertyChanged, Delay=300}" b:Field.Hint="Code or recipient" Width="300" HorizontalAlignment="Left"/>
+                </DockPanel>
+                <Border Style="{StaticResource Card.Flat}" Padding="6">
+                    <DataGrid x:Name="GiftGrid" ItemsSource="{Binding GiftCards}" MouseDoubleClick="GiftGrid_DoubleClick">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="CODE" Binding="{Binding Code}" Width="150" FontFamily="Consolas"/>
+                            <DataGridTextColumn Header="FOR" Binding="{Binding RecipientName}" Width="*"/>
+                            <DataGridTextColumn Header="ISSUED" Binding="{Binding IssuedOn, StringFormat='{}{0:d MMM yyyy}'}" Width="120"/>
+                            <DataGridTextColumn Header="EXPIRES" Binding="{Binding ExpiresOn, StringFormat='{}{0:d MMM yyyy}', TargetNullValue='—'}" Width="120"/>
+                            <DataGridTextColumn Header="VALUE" Binding="{Binding InitialValue, Converter={StaticResource Money}}" Width="100"/>
+                            <DataGridTextColumn Header="BALANCE" Binding="{Binding Balance, Converter={StaticResource Money}}" Width="100"/>
+                            <DataGridTextColumn Header="STATUS" Binding="{Binding Status}" Width="100"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Border>
+            </DockPanel>
+
+            <!-- ═══ Promotions ═══ -->
+            <DockPanel Visibility="{Binding Tab, Converter={StaticResource Equals}, ConverterParameter=Promotions}">
+                <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12" LastChildFill="False">
+                    <TextBlock Style="{StaticResource Text.Muted}" Text="Promo codes are entered at checkout." VerticalAlignment="Center"/>
+                    <Button DockPanel.Dock="Right" Style="{StaticResource Button.Primary}" Content="New promotion" Command="{Binding NewPromotionCommand}" IsEnabled="{Binding CanEdit}"/>
+                </DockPanel>
+                <Border Style="{StaticResource Card.Flat}" Padding="6">
+                    <DataGrid x:Name="PromoGrid" ItemsSource="{Binding Promotions}" MouseDoubleClick="PromoGrid_DoubleClick">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="NAME" Binding="{Binding Name}" Width="*"/>
+                            <DataGridTextColumn Header="CODE" Binding="{Binding Code}" Width="130" FontFamily="Consolas"/>
+                            <DataGridTextColumn Header="TYPE" Binding="{Binding Type}" Width="100"/>
+                            <DataGridTextColumn Header="VALUE" Binding="{Binding Value, StringFormat='{}{0:0.##}'}" Width="80"/>
+                            <DataGridTextColumn Header="MIN SPEND" Binding="{Binding MinimumSpend, Converter={StaticResource Money}}" Width="100"/>
+                            <DataGridTextColumn Header="ENDS" Binding="{Binding EndsOn, StringFormat='{}{0:d MMM yyyy}', TargetNullValue='—'}" Width="120"/>
+                            <DataGridTextColumn Header="USED" Binding="{Binding TimesUsed}" Width="70"/>
+                            <DataGridCheckBoxColumn Header="ACTIVE" Binding="{Binding IsActive}" Width="70"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Border>
+            </DockPanel>
+
+            <Border Background="{DynamicResource App.Background}" Visibility="{Binding HasLoaded, Converter={StaticResource BoolToVis}, ConverterParameter=invert}">
+                <ctl:SkeletonPanel Rows="6" RowHeight="60"/>
+            </Border>
+        </Grid>
+    </DockPanel>
+</UserControl>
