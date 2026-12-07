@@ -29,6 +29,8 @@
     <DataTemplate DataType="{x:Type vm:MembershipPlanEditorViewModel}"><d:MembershipPlanEditorView/></DataTemplate>
     <DataTemplate DataType="{x:Type vm:PromotionEditorViewModel}"><d:PromotionEditorView/></DataTemplate>
     <DataTemplate DataType="{x:Type vm:ReportsViewModel}"><v:ReportsView/></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:CashUpViewModel}"><v:CashUpView/></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:ExpenseEditorViewModel}"><d:ExpenseEditorView/></DataTemplate>
 
     <DataTemplate DataType="{x:Type vm:AppointmentEditorViewModel}"><d:AppointmentEditorView/></DataTemplate>
     <DataTemplate DataType="{x:Type vm:WalkInViewModel}"><d:WalkInView/></DataTemplate>
