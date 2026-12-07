@@ -455,8 +455,8 @@ public class CheckoutService
             db.TicketLines.RemoveRange(existing.Lines);
             var newLines = draft.Lines.Select(CloneLine).ToList();
             target.Lines.Clear();
-            foreach (var l in newLines) { l.TicketId = target.Id; db.TicketLines.Add(l); target.Lines.Add(l); }
-            foreach (var p in newPayments) { p.TicketId = target.Id; db.Payments.Add(p); target.Payments.Add(p); }
+            foreach (var l in newLines) { l.TicketId = target.Id; db.TicketLines.Add(l); if (!target.Lines.Contains(l)) target.Lines.Add(l); }
+            foreach (var p in newPayments) { p.TicketId = target.Id; db.Payments.Add(p); if (!target.Payments.Contains(p)) target.Payments.Add(p); }
             db.TipAllocations.RemoveRange(existing.TipAllocations);
             target.TipAllocations.Clear();
         }
