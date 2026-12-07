@@ -1,0 +1,145 @@
+<UserControl x:Class="AetherSalon.Desktop.Views.Dialogs.AppointmentEditorView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:b="clr-namespace:AetherSalon.Desktop.Behaviors"
+             xmlns:d="clr-namespace:AetherSalon.Desktop.Views.Dialogs">
+    <DockPanel>
+        <!-- Footer -->
+        <Border DockPanel.Dock="Bottom" BorderBrush="{DynamicResource App.Border}" BorderThickness="0,1,0,0" Padding="24,14">
+            <DockPanel>
+                <StackPanel Orientation="Horizontal" DockPanel.Dock="Left">
+                    <Button Style="{StaticResource Button.Danger}" Content="Delete" Command="{Binding DeleteCommand}" Margin="0,0,8,0"
+                            Visibility="{Binding CanDelete, Converter={StaticResource BoolToVis}}"/>
+                    <ItemsControl ItemsSource="{Binding NextStatuses}">
+                        <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Button Style="{StaticResource Button.Outline}" Margin="0,0,6,0" Padding="12,0"
+                                        Command="{Binding DataContext.SetStatusCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Ellipse Width="9" Height="9" Fill="{Binding Converter={StaticResource StatusBrush}}" Margin="0,0,7,0"/>
+                                        <TextBlock Text="{Binding Converter={StaticResource Humanize}}" FontWeight="Normal"/>
+                                    </StackPanel>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button Style="{StaticResource Button.Success}" Margin="0,0,8,0" Command="{Binding CheckoutCommand}"
+                            Visibility="{Binding CanCheckout, Converter={StaticResource BoolToVis}}">
+                        <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Icon}" Text="&#xE7BF;" FontSize="13" Margin="0,0,8,0"/><TextBlock Text="Checkout"/></StackPanel>
+                    </Button>
+                    <Button Style="{StaticResource Button.Secondary}" Content="Close" Command="{Binding CancelCommand}" Margin="0,0,8,0"/>
+                    <Button Style="{StaticResource Button.Primary}" Content="Save booking" Command="{Binding SaveCommand}" IsDefault="True"
+                            IsEnabled="{Binding IsLocked, Converter={StaticResource InverseBool}}"/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <Grid Margin="24,4,24,18" IsEnabled="{Binding IsLocked, Converter={StaticResource InverseBool}}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="3*"/>
+                    <ColumnDefinition Width="24"/>
+                    <ColumnDefinition Width="2*"/>
+                </Grid.ColumnDefinitions>
+
+                <StackPanel>
+                    <TextBlock Style="{StaticResource Text.Label}" Text="CLIENT"/>
+                    <d:ClientPickerView DataContext="{Binding Client}"/>
+                    <UniformGrid Columns="2" Margin="0,8,0,0" Visibility="{Binding Client.HasClient, Converter={StaticResource BoolToVis}, ConverterParameter=invert}">
+                        <TextBox Text="{Binding GuestName, UpdateSourceTrigger=PropertyChanged}" b:Field.Hint="…or guest name" Margin="0,0,6,0"/>
+                        <TextBox Text="{Binding GuestPhone, UpdateSourceTrigger=PropertyChanged}" b:Field.Hint="Guest phone" Margin="6,0,0,0"/>
+                    </UniformGrid>
+
+                    <DockPanel Margin="0,20,0,8">
+                        <Button DockPanel.Dock="Right" Style="{StaticResource Button.Ghost}" Content="+ Add service" Command="{Binding AddLineCommand}" MinHeight="30"/>
+                        <TextBlock Style="{StaticResource Text.Label}" Text="SERVICES" VerticalAlignment="Center" Margin="0"/>
+                    </DockPanel>
+                    <ItemsControl ItemsSource="{Binding Lines}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Border Style="{StaticResource Panel.Soft}" Margin="0,0,0,8" Padding="12" b:Anim.SlideInOnLoad="True">
+                                    <StackPanel>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="2*"/>
+                                                <ColumnDefinition Width="8"/>
+                                                <ColumnDefinition Width="1.4*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <ComboBox ItemsSource="{Binding Services}" SelectedItem="{Binding Service}" DisplayMemberPath="Name" IsTextSearchEnabled="True"/>
+                                            <ComboBox Grid.Column="2" ItemsSource="{Binding Staff}" SelectedItem="{Binding StaffMember}" DisplayMemberPath="FullName"/>
+                                            <Button Grid.Column="3" Style="{StaticResource Button.Icon}" Content="&#xE74D;" Command="{Binding RemoveCommand}" ToolTip="Remove" Margin="4,0,0,0"/>
+                                        </Grid>
+                                        <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                                            <TextBlock Style="{StaticResource Text.Caption}" Text="Price" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                            <TextBox Width="96" MinHeight="34" Text="{Binding Price, Converter={StaticResource DecimalText}}" b:Anim.SelectAllOnFocus="True"/>
+                                            <TextBlock Style="{StaticResource Text.Caption}" Text="Minutes" VerticalAlignment="Center" Margin="16,0,8,0"/>
+                                            <TextBox Width="70" MinHeight="34" Text="{Binding Duration}" b:Anim.SelectAllOnFocus="True"/>
+                                            <TextBlock Style="{StaticResource Text.Caption}" Text="{Binding ProcessingNote}" VerticalAlignment="Center" Margin="12,0,0,0" Foreground="{DynamicResource Brand}"/>
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <TextBlock Style="{StaticResource Text.Label}" Text="NOTES" Margin="0,12,0,6"/>
+                    <TextBox Style="{StaticResource TextBox.Multiline}" Text="{Binding Notes}" b:Field.Hint="Anything the stylist should know"/>
+                </StackPanel>
+
+                <StackPanel Grid.Column="2">
+                    <TextBlock Style="{StaticResource Text.Label}" Text="WHEN"/>
+                    <DatePicker SelectedDate="{Binding Date}" Margin="0,0,0,8"/>
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Style="{StaticResource Button.Outline}" Content="Next free" Command="{Binding FindNextFreeCommand}" Margin="8,0,0,0" ToolTip="Find the earliest slot for the first service"/>
+                        <ComboBox ItemsSource="{Binding TimeChoices}" SelectedItem="{Binding Time}" ItemStringFormat="h:mm tt" MaxDropDownHeight="320"/>
+                    </DockPanel>
+                    <Border Style="{StaticResource Panel.Soft}" Margin="0,10,0,0" Padding="12,10">
+                        <TextBlock Text="{Binding Summary}" FontWeight="SemiBold" Foreground="{DynamicResource App.Text}"/>
+                    </Border>
+
+                    <!-- Conflicts -->
+                    <Border Background="{DynamicResource App.WarningSoft}" CornerRadius="10" Padding="12,10" Margin="0,10,0,0"
+                            Visibility="{Binding HasWarnings, Converter={StaticResource BoolToVis}}">
+                        <StackPanel>
+                            <TextBlock Text="Heads up" FontWeight="SemiBold" Foreground="{DynamicResource App.Warning}"/>
+                            <ItemsControl ItemsSource="{Binding Warnings}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate><TextBlock Text="{Binding StringFormat='• {0}'}" TextWrapping="Wrap" FontSize="12.5" Foreground="{DynamicResource App.Text}" Margin="0,4,0,0"/></DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+
+                    <TextBlock Style="{StaticResource Text.Label}" Text="BOOKED VIA" Margin="0,18,0,6"/>
+                    <ComboBox ItemsSource="{Binding Sources}" SelectedItem="{Binding Source}"/>
+
+                    <TextBlock Style="{StaticResource Text.Label}" Text="DEPOSIT" Margin="0,18,0,6"/>
+                    <UniformGrid Columns="2">
+                        <TextBox Text="{Binding DepositAmount, Converter={StaticResource DecimalText}}" b:Field.Hint="Required" Margin="0,0,6,0" ToolTip="Deposit required"/>
+                        <TextBox Text="{Binding DepositPaid, Converter={StaticResource DecimalText}}" b:Field.Hint="Paid" Margin="6,0,0,0" ToolTip="Deposit already paid"/>
+                    </UniformGrid>
+                    <ComboBox ItemsSource="{Binding DepositMethods}" SelectedItem="{Binding DepositMethod}" Margin="0,8,0,0"/>
+
+                    <StackPanel Visibility="{Binding IsNew, Converter={StaticResource BoolToVis}}">
+                        <TextBlock Style="{StaticResource Text.Label}" Text="REPEAT" Margin="0,18,0,6"/>
+                        <DockPanel>
+                            <TextBlock Text="Every" VerticalAlignment="Center" Margin="0,0,8,0" Foreground="{DynamicResource App.TextMuted}"/>
+                            <ComboBox ItemsSource="{Binding RepeatChoices}" SelectedItem="{Binding RepeatEveryWeeks}" Width="64"/>
+                            <TextBlock Text="weeks ×" VerticalAlignment="Center" Margin="8,0" Foreground="{DynamicResource App.TextMuted}"/>
+                            <TextBox Text="{Binding RepeatOccurrences}" Width="56"/>
+                        </DockPanel>
+                        <TextBlock Style="{StaticResource Text.Caption}" Text="0 = one-off visit" Margin="0,4,0,0"/>
+                    </StackPanel>
+
+                    <CheckBox Style="{StaticResource Switch}" Content="Send confirmation" IsChecked="{Binding SendConfirmation}" Margin="0,18,0,0"/>
+                    <TextBlock Style="{StaticResource Text.Caption}" Text="{Binding CancellationReason, StringFormat='Cancelled: {0}'}" Margin="0,10,0,0"
+                               Visibility="{Binding CancellationReason, Converter={StaticResource HasValueToVis}}" TextWrapping="Wrap"/>
+                </StackPanel>
+            </Grid>
+        </ScrollViewer>
+    </DockPanel>
+</UserControl>

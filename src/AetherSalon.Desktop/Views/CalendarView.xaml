@@ -1,0 +1,119 @@
+<UserControl x:Class="AetherSalon.Desktop.Views.CalendarView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:b="clr-namespace:AetherSalon.Desktop.Behaviors"
+             xmlns:ctl="clr-namespace:AetherSalon.Desktop.Controls">
+    <Grid Margin="28,4,24,20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="Auto"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- Toolbar -->
+        <DockPanel Grid.ColumnSpan="2" Margin="0,0,0,14" LastChildFill="False">
+            <StackPanel Orientation="Horizontal" DockPanel.Dock="Left">
+                <Button Style="{StaticResource Button.Outline}" Content="Today" Command="{Binding TodayCommand}" Margin="0,0,8,0"/>
+                <Button Style="{StaticResource Button.Icon}" Content="&#xE76B;" Command="{Binding PreviousCommand}" ToolTip="Previous"/>
+                <Button Style="{StaticResource Button.Icon}" Content="&#xE76C;" Command="{Binding NextCommand}" ToolTip="Next" Margin="0,0,8,0"/>
+                <DatePicker SelectedDate="{Binding Date}" Width="150" Margin="0,0,14,0"/>
+                <RadioButton Style="{StaticResource ChipRadio}" Content="Day" IsChecked="{Binding Mode, Converter={StaticResource Equals}, ConverterParameter=Day}"/>
+                <RadioButton Style="{StaticResource ChipRadio}" Content="Week" IsChecked="{Binding Mode, Converter={StaticResource Equals}, ConverterParameter=Week}"/>
+                <ComboBox Width="190" Margin="8,0,0,0" ItemsSource="{Binding StaffChoices}" SelectedItem="{Binding WeekStaff}" DisplayMemberPath="FullName"
+                          Visibility="{Binding IsWeek, Converter={StaticResource BoolToVis}}" ToolTip="Show one stylist's week (empty = whole team)"/>
+                <Button Style="{StaticResource Button.Ghost}" Content="All" Visibility="{Binding IsWeek, Converter={StaticResource BoolToVis}}"
+                        Click="ClearStaff_Click" ToolTip="Whole team"/>
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
+                <TextBlock Style="{StaticResource Text.Muted}" VerticalAlignment="Center" Margin="0,0,16,0">
+                    <Run Text="{Binding AppointmentCount, Mode=OneWay}"/><Run Text=" booked · "/><Run Text="{Binding BookedValue, Mode=OneWay, Converter={StaticResource Money}}"/>
+                </TextBlock>
+                <CheckBox Content="Show cancelled" IsChecked="{Binding ShowCancelled}" VerticalAlignment="Center" Margin="0,0,14,0"/>
+                <Button Style="{StaticResource Button.Icon}" Content="&#xE71F;" Command="{Binding ZoomOutCommand}" ToolTip="Zoom out"/>
+                <Button Style="{StaticResource Button.Icon}" Content="&#xE8A3;" Command="{Binding ZoomInCommand}" ToolTip="Zoom in" Margin="0,0,8,0"/>
+                <ToggleButton Style="{StaticResource Chip}" IsChecked="{Binding ShowWaitlist}" Margin="0,0,8,0">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Style="{StaticResource Icon}" Text="&#xE916;" FontSize="13" Margin="0,0,6,0" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ToggleButton}}"/>
+                        <TextBlock Text="Waitlist"/>
+                        <Border Background="{DynamicResource App.Warning}" CornerRadius="9" MinWidth="18" Height="18" Margin="6,0,0,0" Padding="5,0"
+                                Visibility="{Binding Waitlist.Count, Converter={StaticResource HasValueToVis}}">
+                            <TextBlock Text="{Binding Waitlist.Count}" Foreground="White" FontSize="11" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                    </StackPanel>
+                </ToggleButton>
+                <Button Style="{StaticResource Button.Secondary}" Command="{Binding WalkInCommand}" Margin="0,0,8,0">
+                    <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Icon}" Text="&#xE805;" FontSize="13" Margin="0,0,8,0"/><TextBlock Text="Walk-in"/></StackPanel>
+                </Button>
+                <Button Style="{StaticResource Button.Primary}" Command="{Binding NewAppointmentCommand}">
+                    <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Icon}" Text="&#xE710;" FontSize="13" Margin="0,0,8,0"/><TextBlock Text="Book"/></StackPanel>
+                </Button>
+            </StackPanel>
+        </DockPanel>
+
+        <!-- Board -->
+        <Border Grid.Row="1" Style="{StaticResource Card.Flat}" Padding="0" ClipToBounds="True">
+            <Grid>
+                <ctl:CalendarBoard Columns="{Binding Columns}" Cards="{Binding Cards}" DayStart="{Binding DayStart}" DayEnd="{Binding DayEnd}"
+                                   SlotMinutes="{Binding SlotMinutes}" PixelsPerMinute="{Binding Zoom}"
+                                   SlotCommand="{Binding SlotCommand}" OpenCommand="{Binding OpenCommand}" MoveCommand="{Binding MoveCommand}"
+                                   ResizeCommand="{Binding ResizeCommand}" StatusCommand="{Binding StatusCommand}" CheckoutCommand="{Binding CheckoutCommand}"/>
+                <Border Background="{DynamicResource App.Surface}" Visibility="{Binding HasLoaded, Converter={StaticResource BoolToVis}, ConverterParameter=invert}">
+                    <ctl:SkeletonPanel Rows="8" RowHeight="54" Margin="24"/>
+                </Border>
+            </Grid>
+        </Border>
+
+        <!-- Waitlist -->
+        <Border Grid.Row="1" Grid.Column="1" Width="300" Margin="16,0,0,0" Style="{StaticResource Card.Flat}" Padding="16"
+                Visibility="{Binding ShowWaitlist, Converter={StaticResource BoolToVis}}">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+                    <TextBlock Style="{StaticResource Text.H3}" Text="Waitlist"/>
+                    <TextBlock Style="{StaticResource Text.Caption}" Text="Live wait estimates from today's book" TextWrapping="Wrap"/>
+                </StackPanel>
+                <Button DockPanel.Dock="Bottom" Style="{StaticResource Button.Outline}" Content="Add walk-in" Command="{Binding WalkInCommand}" Margin="0,12,0,0"/>
+                <Grid>
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <ItemsControl ItemsSource="{Binding Waitlist}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Style="{StaticResource Panel.Soft}" Margin="0,0,0,8" b:Anim.FadeInOnLoad="True">
+                                        <StackPanel>
+                                            <DockPanel>
+                                                <Border DockPanel.Dock="Left" Width="26" Height="26" CornerRadius="13" Background="{DynamicResource Brand}" Margin="0,0,10,0">
+                                                    <TextBlock Text="{Binding Position}" Foreground="{DynamicResource Brand.OnBrand}" FontWeight="SemiBold" FontSize="12" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                </Border>
+                                                <StackPanel>
+                                                    <TextBlock Text="{Binding Entry.DisplayName}" FontWeight="SemiBold" Foreground="{DynamicResource App.Text}"/>
+                                                    <TextBlock FontSize="12" Foreground="{DynamicResource App.TextMuted}" TextWrapping="Wrap">
+                                                        <Run Text="{Binding Entry.Service.Name, Mode=OneWay, FallbackValue='Any service'}"/>
+                                                    </TextBlock>
+                                                </StackPanel>
+                                            </DockPanel>
+                                            <TextBlock FontSize="12.5" Margin="36,6,0,8" Foreground="{DynamicResource Brand}" FontWeight="SemiBold" TextWrapping="Wrap">
+                                                <Run Text="~"/><Run Text="{Binding EstimatedStart, StringFormat='{}{0:h:mm tt}', Mode=OneWay}"/><Run Text=" · "/><Run Text="{Binding LikelyStaffName, Mode=OneWay}"/>
+                                            </TextBlock>
+                                            <StackPanel Orientation="Horizontal" Margin="30,0,0,0">
+                                                <Button Style="{StaticResource Button.Primary}" Content="Seat" MinHeight="30" Padding="12,0" Margin="0,0,6,0"
+                                                        Command="{Binding DataContext.SeatCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
+                                                <Button Style="{StaticResource Button.Secondary}" Content="Text" MinHeight="30" Padding="12,0" Margin="0,0,6,0"
+                                                        Command="{Binding DataContext.NotifyCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
+                                                <Button Style="{StaticResource Button.Ghost}" Content="Left" MinHeight="30" Padding="8,0"
+                                                        Command="{Binding DataContext.RemoveWaitingCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                    <TextBlock Style="{StaticResource Text.Muted}" Text="Nobody waiting right now." VerticalAlignment="Top"
+                               Visibility="{Binding Waitlist.Count, Converter={StaticResource HasValueToVis}, ConverterParameter=invert}"/>
+                </Grid>
+            </DockPanel>
+        </Border>
+    </Grid>
+</UserControl>

@@ -1,0 +1,32 @@
+<UserControl x:Class="AetherSalon.Desktop.Views.Dialogs.WalkInView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:b="clr-namespace:AetherSalon.Desktop.Behaviors"
+             xmlns:d="clr-namespace:AetherSalon.Desktop.Views.Dialogs">
+    <StackPanel Margin="24,4,24,22">
+        <TextBlock Style="{StaticResource Text.Label}" Text="WHO"/>
+        <d:ClientPickerView DataContext="{Binding Client}"/>
+        <UniformGrid Columns="2" Margin="0,8,0,0" Visibility="{Binding Client.HasClient, Converter={StaticResource BoolToVis}, ConverterParameter=invert}">
+            <TextBox Text="{Binding GuestName, UpdateSourceTrigger=PropertyChanged}" b:Field.Hint="…or just a first name" Margin="0,0,6,0"/>
+            <TextBox Text="{Binding GuestPhone, UpdateSourceTrigger=PropertyChanged}" b:Field.Hint="Mobile (to text them)" Margin="6,0,0,0"/>
+        </UniformGrid>
+
+        <TextBlock Style="{StaticResource Text.Label}" Text="SERVICE &amp; STYLIST" Margin="0,18,0,6"/>
+        <UniformGrid Columns="2">
+            <ComboBox ItemsSource="{Binding Services}" SelectedItem="{Binding Service}" DisplayMemberPath="Name" Margin="0,0,6,0"/>
+            <ComboBox ItemsSource="{Binding StaffOptions}" SelectedItem="{Binding StaffMember}" DisplayMemberPath="FullName" Margin="6,0,0,0"/>
+        </UniformGrid>
+
+        <Border Background="{DynamicResource Brand.Softer}" CornerRadius="12" Padding="14,12" Margin="0,16,0,0">
+            <DockPanel>
+                <TextBlock Style="{StaticResource Icon}" Text="&#xE916;" Foreground="{DynamicResource Brand}" Margin="0,0,12,0" VerticalAlignment="Top"/>
+                <TextBlock Text="{Binding Estimate}" TextWrapping="Wrap" Foreground="{DynamicResource App.Text}"/>
+            </DockPanel>
+        </Border>
+
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,22,0,0">
+            <Button Style="{StaticResource Button.Secondary}" Content="Add to waitlist" Command="{Binding AddToWaitlistCommand}" Margin="0,0,8,0"/>
+            <Button Style="{StaticResource Button.Primary}" Content="Check in now" Command="{Binding SeatNowCommand}" IsEnabled="{Binding CanSeatNow}"/>
+        </StackPanel>
+    </StackPanel>
+</UserControl>

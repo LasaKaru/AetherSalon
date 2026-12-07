@@ -1,0 +1,42 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Deep aubergine dark theme: easy on the eyes for evening shifts. -->
+    <Color x:Key="C.Background">#121016</Color>
+    <Color x:Key="C.Surface">#1B1820</Color>
+    <Color x:Key="C.SurfaceAlt">#231F29</Color>
+    <Color x:Key="C.SurfaceHover">#2C2733</Color>
+    <Color x:Key="C.Border">#2F2A37</Color>
+    <Color x:Key="C.Text">#F2EEF6</Color>
+    <Color x:Key="C.TextMuted">#A7A1B0</Color>
+    <Color x:Key="C.TextFaint">#6E6878</Color>
+    <Color x:Key="C.Shadow">#66000000</Color>
+    <Color x:Key="C.Overlay">#99000000</Color>
+
+    <SolidColorBrush x:Key="App.Background" Color="{StaticResource C.Background}"/>
+    <SolidColorBrush x:Key="App.Surface" Color="{StaticResource C.Surface}"/>
+    <SolidColorBrush x:Key="App.SurfaceAlt" Color="{StaticResource C.SurfaceAlt}"/>
+    <SolidColorBrush x:Key="App.SurfaceHover" Color="{StaticResource C.SurfaceHover}"/>
+    <SolidColorBrush x:Key="App.Border" Color="{StaticResource C.Border}"/>
+    <SolidColorBrush x:Key="App.Text" Color="{StaticResource C.Text}"/>
+    <SolidColorBrush x:Key="App.TextMuted" Color="{StaticResource C.TextMuted}"/>
+    <SolidColorBrush x:Key="App.TextFaint" Color="{StaticResource C.TextFaint}"/>
+    <SolidColorBrush x:Key="App.Overlay" Color="{StaticResource C.Overlay}"/>
+    <SolidColorBrush x:Key="App.NavBackground" Color="#16131A"/>
+    <SolidColorBrush x:Key="App.SkeletonBase" Color="#26222C"/>
+
+    <SolidColorBrush x:Key="App.Success" Color="#5CC495"/>
+    <SolidColorBrush x:Key="App.SuccessSoft" Color="#265CC495"/>
+    <SolidColorBrush x:Key="App.Warning" Color="#E5AE55"/>
+    <SolidColorBrush x:Key="App.WarningSoft" Color="#26E5AE55"/>
+    <SolidColorBrush x:Key="App.Danger" Color="#EC7A7E"/>
+    <SolidColorBrush x:Key="App.DangerSoft" Color="#26EC7A7E"/>
+    <SolidColorBrush x:Key="App.Info" Color="#7AA7E0"/>
+
+    <Color x:Key="Status.Booked">#6F86B8</Color>
+    <Color x:Key="Status.Confirmed">#5579C9</Color>
+    <Color x:Key="Status.CheckedIn">#C99236</Color>
+    <Color x:Key="Status.InService">#8463C9</Color>
+    <Color x:Key="Status.Completed">#3F956E</Color>
+    <Color x:Key="Status.NoShow">#C35A5D</Color>
+    <Color x:Key="Status.Cancelled">#5F5A66</Color>
+</ResourceDictionary>

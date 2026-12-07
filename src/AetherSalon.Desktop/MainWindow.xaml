@@ -1,0 +1,168 @@
+<Window x:Class="AetherSalon.Desktop.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ctl="clr-namespace:AetherSalon.Desktop.Controls"
+        xmlns:v="clr-namespace:AetherSalon.Desktop.Views"
+        xmlns:b="clr-namespace:AetherSalon.Desktop.Behaviors"
+        Title="{Binding BusinessName, StringFormat='{}{0} · AetherSalon'}"
+        Width="1440" Height="900" MinWidth="1100" MinHeight="700"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource App.Background}"
+        Foreground="{DynamicResource App.Text}"
+        FontFamily="{DynamicResource Font.UI}"
+        TextOptions.TextFormattingMode="Display"
+        UseLayoutRounding="True">
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="44" ResizeBorderThickness="6" GlassFrameThickness="0" CornerRadius="0" UseAeroCaptionButtons="False"/>
+    </WindowChrome.WindowChrome>
+
+    <Grid x:Name="Root">
+        <Grid.LayoutTransform>
+            <ScaleTransform ScaleX="{Binding UiScale}" ScaleY="{Binding UiScale}"/>
+        </Grid.LayoutTransform>
+
+        <!-- ═══════════ App frame ═══════════ -->
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="88"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Navigation rail -->
+            <Border Background="{DynamicResource App.NavBackground}" BorderBrush="{DynamicResource App.Border}" BorderThickness="0,0,1,0">
+                <DockPanel>
+                    <Border DockPanel.Dock="Top" Height="72">
+                        <Border Width="44" Height="44" CornerRadius="14" Background="{DynamicResource Brand.Gradient}" VerticalAlignment="Center" HorizontalAlignment="Center">
+                            <TextBlock Text="Æ" Foreground="White" FontSize="22" FontWeight="SemiBold" FontFamily="{DynamicResource Font.Display}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                    </Border>
+
+                    <StackPanel DockPanel.Dock="Bottom" Margin="0,0,0,14">
+                        <Button Style="{StaticResource Button.Icon}" Content="&#xE793;" Command="{Binding ToggleThemeCommand}" ToolTip="Toggle light / dark" WindowChrome.IsHitTestVisibleInChrome="True"/>
+                        <Button Style="{StaticResource Button.Icon}" Content="&#xE72E;" Command="{Binding LockCommand}" ToolTip="Lock till (switch user)" Margin="0,4"/>
+                        <Border Style="{StaticResource Avatar}" Background="{Binding UserColor, Converter={StaticResource HexBrush}}" Margin="0,8,0,0" ToolTip="{Binding UserName}">
+                            <TextBlock Text="{Binding UserInitials}" Foreground="White" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                    </StackPanel>
+
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <ItemsControl ItemsSource="{Binding NavItems}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <RadioButton Style="{StaticResource NavItem}" GroupName="nav" IsChecked="{Binding IsActive, Mode=TwoWay}"
+                                                 Command="{Binding DataContext.NavigateCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                 CommandParameter="{Binding}" ToolTip="{Binding Title}"/>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </DockPanel>
+            </Border>
+
+            <!-- Main column -->
+            <Grid Grid.Column="1">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="64"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <!-- Top bar (also the window caption area) -->
+                <Grid Margin="28,0,0,0">
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Style="{StaticResource Text.H2}" Text="{Binding CurrentPage.Title}"/>
+                        <TextBlock Style="{StaticResource Text.Caption}" Text="{Binding CurrentPage.Subtitle}" Visibility="{Binding CurrentPage.Subtitle, Converter={StaticResource HasValueToVis}}"/>
+                    </StackPanel>
+
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                        <Button Style="{StaticResource Button.Ghost}" Command="{Binding SyncNowCommand}" WindowChrome.IsHitTestVisibleInChrome="True" ToolTip="Offline-first: sales always save locally first">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Style="{StaticResource Icon}" Text="{Binding SyncGlyph}" FontSize="13" Foreground="{DynamicResource App.Success}" x:Name="SyncIcon" Margin="0,0,8,0"/>
+                                <TextBlock Text="{Binding SyncText}" FontSize="12.5" FontWeight="Normal"/>
+                            </StackPanel>
+                        </Button>
+                        <Border Width="1" Height="22" Background="{DynamicResource App.Border}" Margin="8,0"/>
+                        <StackPanel VerticalAlignment="Center" Margin="6,0,18,0">
+                            <TextBlock Text="{Binding Now, StringFormat='{}{0:h:mm tt}'}" FontWeight="SemiBold" FontSize="13" HorizontalAlignment="Right" Foreground="{DynamicResource App.Text}"/>
+                            <TextBlock Text="{Binding Now, StringFormat='{}{0:dddd d MMM}'}" FontSize="11" HorizontalAlignment="Right" Foreground="{DynamicResource App.TextMuted}"/>
+                        </StackPanel>
+                        <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
+                            <TextBlock Text="{Binding UserName}" FontWeight="SemiBold" FontSize="13" Foreground="{DynamicResource App.Text}" HorizontalAlignment="Right"/>
+                            <TextBlock Text="{Binding UserRole}" FontSize="11" Foreground="{DynamicResource App.TextMuted}" HorizontalAlignment="Right"/>
+                        </StackPanel>
+
+                        <!-- Caption buttons -->
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Top" WindowChrome.IsHitTestVisibleInChrome="True">
+                            <Button Style="{StaticResource Button.Icon}" Width="46" Height="36" FontSize="10" Content="&#xE921;" Click="Minimize_Click" ToolTip="Minimise"/>
+                            <Button Style="{StaticResource Button.Icon}" Width="46" Height="36" FontSize="10" Content="&#xE922;" Click="Maximize_Click" ToolTip="Maximise"/>
+                            <Button Style="{StaticResource Button.Icon}" Width="46" Height="36" FontSize="10" Content="&#xE8BB;" Click="Close_Click" ToolTip="Close"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Grid>
+
+                <ctl:TransitionContentControl Grid.Row="1" Content="{Binding CurrentPage}" Focusable="False"/>
+            </Grid>
+        </Grid>
+
+        <!-- ═══════════ Lock / sign-in screen ═══════════ -->
+        <v:LoginView DataContext="{Binding Login}" Visibility="{Binding DataContext.IsLocked, ElementName=Root, Converter={StaticResource BoolToVis}}"/>
+
+        <!-- Caption buttons on top of the lock screen too -->
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top" WindowChrome.IsHitTestVisibleInChrome="True"
+                    Visibility="{Binding IsLocked, Converter={StaticResource BoolToVis}}">
+            <Button Style="{StaticResource Button.Icon}" Width="46" Height="36" FontSize="10" Content="&#xE921;" Click="Minimize_Click"/>
+            <Button Style="{StaticResource Button.Icon}" Width="46" Height="36" FontSize="10" Content="&#xE922;" Click="Maximize_Click"/>
+            <Button Style="{StaticResource Button.Icon}" Width="46" Height="36" FontSize="10" Content="&#xE8BB;" Click="Close_Click"/>
+        </StackPanel>
+
+        <!-- ═══════════ Dialog overlay ═══════════ -->
+        <Grid Visibility="{Binding Dialogs.Current, Converter={StaticResource HasValueToVis}}" x:Name="DialogLayer">
+            <Border Background="{DynamicResource App.Overlay}"/>
+            <Border x:Name="DialogCard" Style="{StaticResource Card}" Padding="0" Effect="{StaticResource Shadow.Lift}"
+                    Width="{Binding Dialogs.Current.DialogWidth}" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="24">
+                <Border.MaxHeight>
+                    <Binding Path="ActualHeight" ElementName="DialogLayer" Converter="{StaticResource Scale}" ConverterParameter="0.92"/>
+                </Border.MaxHeight>
+                <DockPanel>
+                    <Grid DockPanel.Dock="Top" Margin="24,20,16,8">
+                        <TextBlock Style="{StaticResource Text.H2}" Text="{Binding Dialogs.Current.Title}" VerticalAlignment="Center" Margin="0,0,40,0"/>
+                        <Button Style="{StaticResource Button.Icon}" Content="&#xE711;" HorizontalAlignment="Right" Command="{Binding Dialogs.Current.CancelCommand}" ToolTip="Close (Esc)"/>
+                    </Grid>
+                    <ContentControl Content="{Binding Dialogs.Current}" Focusable="False"/>
+                </DockPanel>
+            </Border>
+        </Grid>
+
+        <!-- ═══════════ Startup splash ═══════════ -->
+        <Grid x:Name="Splash" Background="{DynamicResource App.Background}">
+            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                <Border Width="88" Height="88" CornerRadius="26" Background="{DynamicResource Brand.Gradient}" HorizontalAlignment="Center" b:Anim.Shimmer="True">
+                    <TextBlock Text="Æ" Foreground="White" FontSize="44" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </Border>
+                <TextBlock Style="{StaticResource Text.H1}" Text="AetherSalon" HorizontalAlignment="Center" Margin="0,22,0,4"/>
+                <TextBlock Style="{StaticResource Text.Muted}" Text="Preparing your salon…" HorizontalAlignment="Center"/>
+            </StackPanel>
+        </Grid>
+
+        <!-- ═══════════ Toasts ═══════════ -->
+        <ItemsControl ItemsSource="{Binding Toasts.Items}" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,24,24" Focusable="False">
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <Border Style="{StaticResource Card}" Padding="16,12" Margin="0,8,0,0" MinWidth="280" MaxWidth="420" b:Anim.FadeInOnLoad="True">
+                        <DockPanel>
+                            <Border DockPanel.Dock="Left" Width="30" Height="30" CornerRadius="15" Margin="0,0,12,0" x:Name="Dot">
+                                <TextBlock Style="{StaticResource Icon}" Text="{Binding Glyph}" FontSize="13" Foreground="White"/>
+                            </Border>
+                            <TextBlock Text="{Binding Message}" TextWrapping="Wrap" VerticalAlignment="Center" FontSize="13.5" Foreground="{DynamicResource App.Text}"/>
+                        </DockPanel>
+                    </Border>
+                    <DataTemplate.Triggers>
+                        <DataTrigger Binding="{Binding Kind}" Value="Success"><Setter TargetName="Dot" Property="Background" Value="{DynamicResource App.Success}"/></DataTrigger>
+                        <DataTrigger Binding="{Binding Kind}" Value="Info"><Setter TargetName="Dot" Property="Background" Value="{DynamicResource Brand}"/></DataTrigger>
+                        <DataTrigger Binding="{Binding Kind}" Value="Warning"><Setter TargetName="Dot" Property="Background" Value="{DynamicResource App.Warning}"/></DataTrigger>
+                        <DataTrigger Binding="{Binding Kind}" Value="Error"><Setter TargetName="Dot" Property="Background" Value="{DynamicResource App.Danger}"/></DataTrigger>
+                    </DataTemplate.Triggers>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+    </Grid>
+</Window>

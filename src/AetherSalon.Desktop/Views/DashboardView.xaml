@@ -1,0 +1,324 @@
+<UserControl x:Class="AetherSalon.Desktop.Views.DashboardView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:b="clr-namespace:AetherSalon.Desktop.Behaviors"
+             xmlns:ctl="clr-namespace:AetherSalon.Desktop.Controls">
+    <UserControl.Resources>
+        <Style x:Key="Kpi" TargetType="Border" BasedOn="{StaticResource Card}">
+            <Setter Property="Margin" Value="0,0,16,16"/>
+            <Setter Property="Padding" Value="20,18"/>
+            <Setter Property="b:Anim.FadeInOnLoad" Value="True"/>
+        </Style>
+        <Style x:Key="KpiIcon" TargetType="Border">
+            <Setter Property="Width" Value="36"/>
+            <Setter Property="Height" Value="36"/>
+            <Setter Property="CornerRadius" Value="12"/>
+            <Setter Property="Background" Value="{DynamicResource Brand.Soft}"/>
+            <Setter Property="HorizontalAlignment" Value="Right"/>
+            <Setter Property="VerticalAlignment" Value="Top"/>
+        </Style>
+
+        <DataTemplate x:Key="ApptRow">
+            <Grid Margin="0,0,0,2">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="72"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Start, StringFormat='{}{0:h:mm}'}" FontWeight="SemiBold" FontSize="15" Foreground="{DynamicResource App.Text}"/>
+                    <TextBlock Text="{Binding Start, StringFormat='{}{0:tt}'}" FontSize="11" Foreground="{DynamicResource App.TextMuted}"/>
+                </StackPanel>
+                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding ClientDisplayName}" FontWeight="SemiBold" Foreground="{DynamicResource App.Text}" TextTrimming="CharacterEllipsis"/>
+                    <ItemsControl ItemsSource="{Binding Items}">
+                        <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock FontSize="12" Foreground="{DynamicResource App.TextMuted}" Margin="0,0,8,0">
+                                    <Run Text="{Binding Service.Name, Mode=OneWay}"/><Run Text=" · "/><Run Text="{Binding Staff.FirstName, Mode=OneWay}"/>
+                                </TextBlock>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+                <Border Grid.Column="2" Style="{StaticResource Pill}" Background="{Binding Status, Converter={StaticResource StatusBrush}, ConverterParameter=soft}">
+                    <TextBlock Text="{Binding Status, Converter={StaticResource Humanize}}" FontSize="11.5" FontWeight="SemiBold" Foreground="{Binding Status, Converter={StaticResource StatusBrush}}"/>
+                </Border>
+            </Grid>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="28,8,12,28">
+            <!-- Quick actions -->
+            <WrapPanel Margin="0,0,0,20">
+                <Button Style="{StaticResource Button.Primary}" Command="{Binding NewBookingCommand}" Margin="0,0,10,0">
+                    <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Icon}" Text="&#xE710;" FontSize="13" Margin="0,0,8,0"/><TextBlock Text="New booking"/></StackPanel>
+                </Button>
+                <Button Style="{StaticResource Button.Secondary}" Command="{Binding WalkInCommand}" Margin="0,0,10,0">
+                    <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Icon}" Text="&#xE805;" FontSize="13" Margin="0,0,8,0"/><TextBlock Text="Walk-in"/></StackPanel>
+                </Button>
+                <Button Style="{StaticResource Button.Secondary}" Command="{Binding NewSaleCommand}" Margin="0,0,10,0">
+                    <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Icon}" Text="&#xE7BF;" FontSize="13" Margin="0,0,8,0"/><TextBlock Text="Quick sale"/></StackPanel>
+                </Button>
+                <Button Command="{Binding ToggleClockCommand}" Margin="0,0,10,0">
+                    <Button.Style>
+                        <Style TargetType="Button" BasedOn="{StaticResource Button.Outline}">
+                            <Setter Property="Content" Value="Clock in"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding ClockedIn}" Value="True">
+                                    <Setter Property="Content" Value="Clock out"/>
+                                    <Setter Property="Foreground" Value="{DynamicResource App.Success}"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Button.Style>
+                </Button>
+                <Button Style="{StaticResource Button.Icon}" Content="&#xE72C;" Command="{Binding RefreshCommand}" ToolTip="Refresh (auto every minute)"/>
+            </WrapPanel>
+
+            <!-- ═══════ Business / front desk ═══════ -->
+            <StackPanel Visibility="{Binding IsStylist, Converter={StaticResource BoolToVis}, ConverterParameter=invert}">
+                <ctl:SkeletonPanel Rows="3" RowHeight="96" Visibility="{Binding HasLoaded, Converter={StaticResource BoolToVis}, ConverterParameter=invert}"/>
+
+                <UniformGrid Columns="4" Visibility="{Binding HasLoaded, Converter={StaticResource BoolToVis}}">
+                    <!-- Revenue (money) or Arrivals (front desk) -->
+                    <Border Style="{StaticResource Kpi}" Visibility="{Binding ShowMoney, Converter={StaticResource BoolToVis}}">
+                        <Grid>
+                            <Border Style="{StaticResource KpiIcon}"><TextBlock Style="{StaticResource Icon}" Text="&#xE8C7;" Foreground="{DynamicResource Brand}"/></Border>
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource Text.Label}" Text="REVENUE TODAY"/>
+                                <TextBlock Style="{StaticResource Text.Metric}" b:Anim.Format="money" b:Anim.Number="{Binding RevenueToday}"/>
+                                <TextBlock FontSize="12" Text="{Binding RevenueTrend}" Margin="0,4,0,0">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Foreground" Value="{DynamicResource App.Danger}"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding TrendUp}" Value="True"><Setter Property="Foreground" Value="{DynamicResource App.Success}"/></DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                    <Border Style="{StaticResource Kpi}">
+                        <Grid>
+                            <Border Style="{StaticResource KpiIcon}"><TextBlock Style="{StaticResource Icon}" Text="&#xE787;" Foreground="{DynamicResource Brand}"/></Border>
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource Text.Label}" Text="APPOINTMENTS"/>
+                                <TextBlock Style="{StaticResource Text.Metric}" b:Anim.Number="{Binding Snapshot.AppointmentsToday}"/>
+                                <TextBlock Style="{StaticResource Text.Caption}" Margin="0,4,0,0">
+                                    <Run Text="{Binding Snapshot.Completed, Mode=OneWay}"/><Run Text=" done · "/><Run Text="{Binding Snapshot.InService, Mode=OneWay}"/><Run Text=" in chair · "/><Run Text="{Binding Snapshot.Upcoming, Mode=OneWay}"/><Run Text=" to come"/>
+                                </TextBlock>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                    <Border Style="{StaticResource Kpi}">
+                        <Grid>
+                            <Border Style="{StaticResource KpiIcon}"><TextBlock Style="{StaticResource Icon}" Text="&#xE77B;" Foreground="{DynamicResource Brand}"/></Border>
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource Text.Label}" Text="WAITING NOW"/>
+                                <TextBlock Style="{StaticResource Text.Metric}" b:Anim.Number="{Binding Snapshot.CheckedIn}"/>
+                                <TextBlock Style="{StaticResource Text.Caption}" Margin="0,4,0,0">
+                                    <Run Text="{Binding Snapshot.WaitingCount, Mode=OneWay}"/><Run Text=" on waitlist · "/><Run Text="{Binding Snapshot.WalkIns, Mode=OneWay}"/><Run Text=" walk-ins today"/>
+                                </TextBlock>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                    <Border Style="{StaticResource Kpi}">
+                        <Grid>
+                            <Border Style="{StaticResource KpiIcon}"><TextBlock Style="{StaticResource Icon}" Text="&#xE9D2;" Foreground="{DynamicResource Brand}"/></Border>
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource Text.Label}" Text="CHAIR UTILISATION"/>
+                                <TextBlock Style="{StaticResource Text.Metric}" b:Anim.Format="percent" b:Anim.Number="{Binding Utilization}"/>
+                                <ProgressBar Value="{Binding Utilization, Mode=OneWay}" Maximum="100" Margin="0,10,0,0"/>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                    <Border Style="{StaticResource Kpi}" Visibility="{Binding ShowMoney, Converter={StaticResource BoolToVis}}">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource Text.Label}" Text="AVERAGE TICKET"/>
+                            <TextBlock Style="{StaticResource Text.Metric}" FontSize="24" b:Anim.Format="money" b:Anim.Number="{Binding AverageTicket}"/>
+                            <TextBlock Style="{StaticResource Text.Caption}"><Run Text="{Binding Snapshot.TicketsToday, Mode=OneWay}"/><Run Text=" sales · tips "/><Run Text="{Binding Snapshot.TipsToday, Mode=OneWay, Converter={StaticResource Money}}"/></TextBlock>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource Kpi}" Visibility="{Binding ShowMoney, Converter={StaticResource BoolToVis}}">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource Text.Label}" Text="SERVICES / RETAIL"/>
+                            <TextBlock Style="{StaticResource Text.Metric}" FontSize="24" Text="{Binding Snapshot.ServiceRevenue, Converter={StaticResource Money}}"/>
+                            <TextBlock Style="{StaticResource Text.Caption}"><Run Text="Retail "/><Run Text="{Binding Snapshot.RetailRevenue, Mode=OneWay, Converter={StaticResource Money}}"/></TextBlock>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource Kpi}" Visibility="{Binding ShowMoney, Converter={StaticResource BoolToVis}}">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource Text.Label}" Text="MONTH TO DATE"/>
+                            <TextBlock Style="{StaticResource Text.Metric}" FontSize="24" b:Anim.Format="money" b:Anim.Number="{Binding MonthToDate}"/>
+                            <TextBlock Style="{StaticResource Text.Caption}"><Run Text="{Binding Snapshot.NewClients, Mode=OneWay}"/><Run Text=" new clients today"/></TextBlock>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource Kpi}">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource Text.Label}" Text="STILL BOOKED TODAY"/>
+                            <TextBlock Style="{StaticResource Text.Metric}" FontSize="24" b:Anim.Format="money" b:Anim.Number="{Binding BookedRemaining}"/>
+                            <TextBlock Style="{StaticResource Text.Caption}"><Run Text="{Binding Snapshot.OpenTickets, Mode=OneWay}"/><Run Text=" open tickets · "/><Run Text="{Binding Snapshot.NoShows, Mode=OneWay}"/><Run Text=" no-shows"/></TextBlock>
+                        </StackPanel>
+                    </Border>
+                </UniformGrid>
+
+                <Grid Visibility="{Binding HasLoaded, Converter={StaticResource BoolToVis}}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="3*"/>
+                        <ColumnDefinition Width="2*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel>
+                        <Border Style="{StaticResource Card}" Margin="0,0,16,16" b:Anim.FadeInOnLoad="True">
+                            <StackPanel>
+                                <DockPanel>
+                                    <TextBlock Style="{StaticResource Text.H3}" Text="Today by hour"/>
+                                    <TextBlock Style="{StaticResource Text.Caption}" Text="highlighted = now" HorizontalAlignment="Right"/>
+                                </DockPanel>
+                                <ctl:BarChart Items="{Binding Hourly}" Height="190" Margin="0,18,0,0"/>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource Card}" Margin="0,0,16,16" b:Anim.FadeInOnLoad="True">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource Text.H3}" Text="Team today" Margin="0,0,0,12"/>
+                                <ItemsControl ItemsSource="{Binding StaffToday}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Grid Margin="0,6">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                    <ColumnDefinition Width="160"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                    <ColumnDefinition Width="100"/>
+                                                </Grid.ColumnDefinitions>
+                                                <Grid>
+                                                    <Border Width="36" Height="36" CornerRadius="18" Background="{Binding Color, Converter={StaticResource HexBrush}}">
+                                                        <TextBlock Text="{Binding Initials}" Foreground="White" FontSize="12" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                    </Border>
+                                                    <Ellipse Width="11" Height="11" Fill="{DynamicResource App.Success}" Stroke="{DynamicResource App.Surface}" StrokeThickness="2" HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                                                             Visibility="{Binding ClockedIn, Converter={StaticResource BoolToVis}}" ToolTip="Clocked in"/>
+                                                </Grid>
+                                                <StackPanel Grid.Column="1" Margin="12,0" VerticalAlignment="Center">
+                                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" Foreground="{DynamicResource App.Text}"/>
+                                                    <TextBlock FontSize="12" Foreground="{DynamicResource App.TextMuted}"><Run Text="{Binding Clients, Mode=OneWay}"/><Run Text=" clients"/></TextBlock>
+                                                </StackPanel>
+                                                <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                                                    <ProgressBar Value="{Binding BookedPercent, Mode=OneWay}" Maximum="100"/>
+                                                    <TextBlock FontSize="11" Foreground="{DynamicResource App.TextMuted}" Margin="0,4,0,0" Text="{Binding BookedPercent, StringFormat='{}{0:0}% booked'}"/>
+                                                </StackPanel>
+                                                <TextBlock Grid.Column="3" Text="{Binding Revenue, Converter={StaticResource Money}}" HorizontalAlignment="Right" VerticalAlignment="Center" FontWeight="SemiBold" Foreground="{DynamicResource App.Text}"
+                                                           Visibility="{Binding DataContext.ShowMoney, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource BoolToVis}}"/>
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="1">
+                        <Border Style="{StaticResource Card}" Margin="0,0,16,16" b:Anim.FadeInOnLoad="True">
+                            <StackPanel>
+                                <DockPanel Margin="0,0,0,10">
+                                    <Button DockPanel.Dock="Right" Style="{StaticResource Button.Ghost}" Content="Calendar →" MinHeight="30" Command="{Binding OpenCalendarCommand}"/>
+                                    <TextBlock Style="{StaticResource Text.H3}" Text="Coming up" VerticalAlignment="Center"/>
+                                </DockPanel>
+                                <ListBox ItemsSource="{Binding Upcoming}" ItemTemplate="{StaticResource ApptRow}" MaxHeight="420" x:Name="UpcomingList"
+                                         SelectionChanged="Upcoming_SelectionChanged"/>
+                                <TextBlock Style="{StaticResource Text.Muted}" Text="Nothing else booked today ✨" Margin="0,8"
+                                           Visibility="{Binding Upcoming.Count, Converter={StaticResource HasValueToVis}, ConverterParameter=invert}"/>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource Card}" Margin="0,0,16,16" b:Anim.FadeInOnLoad="True">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource Text.H3}" Text="Needs attention" Margin="0,0,0,10"/>
+                                <Button Style="{StaticResource Button.Ghost}" HorizontalContentAlignment="Stretch" Command="{Binding OpenInventoryCommand}"
+                                        Visibility="{Binding Snapshot.LowStockCount, Converter={StaticResource HasValueToVis}}">
+                                    <DockPanel>
+                                        <TextBlock Style="{StaticResource Icon}" Text="&#xE7BA;" Foreground="{DynamicResource App.Warning}" Margin="0,0,10,0"/>
+                                        <TextBlock FontWeight="Normal" Foreground="{DynamicResource App.Text}"><Run Text="{Binding Snapshot.LowStockCount, Mode=OneWay}"/><Run Text=" products are low on stock"/></TextBlock>
+                                    </DockPanel>
+                                </Button>
+                                <Button Style="{StaticResource Button.Ghost}" HorizontalContentAlignment="Stretch" Command="{Binding NewSaleCommand}"
+                                        Visibility="{Binding Snapshot.OpenTickets, Converter={StaticResource HasValueToVis}}">
+                                    <DockPanel>
+                                        <TextBlock Style="{StaticResource Icon}" Text="&#xE7BF;" Foreground="{DynamicResource Brand}" Margin="0,0,10,0"/>
+                                        <TextBlock FontWeight="Normal" Foreground="{DynamicResource App.Text}"><Run Text="{Binding Snapshot.OpenTickets, Mode=OneWay}"/><Run Text=" open tickets waiting for payment"/></TextBlock>
+                                    </DockPanel>
+                                </Button>
+                                <Button Style="{StaticResource Button.Ghost}" HorizontalContentAlignment="Stretch" Command="{Binding OpenCalendarCommand}"
+                                        Visibility="{Binding Snapshot.WaitingCount, Converter={StaticResource HasValueToVis}}">
+                                    <DockPanel>
+                                        <TextBlock Style="{StaticResource Icon}" Text="&#xE916;" Foreground="{DynamicResource App.Info}" Margin="0,0,10,0"/>
+                                        <TextBlock FontWeight="Normal" Foreground="{DynamicResource App.Text}"><Run Text="{Binding Snapshot.WaitingCount, Mode=OneWay}"/><Run Text=" walk-ins on the waitlist"/></TextBlock>
+                                    </DockPanel>
+                                </Button>
+                                <ItemsControl ItemsSource="{Binding Birthdays}" Margin="0,6,0,0">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Button Style="{StaticResource Button.Ghost}" HorizontalContentAlignment="Stretch"
+                                                    Command="{Binding DataContext.OpenClientCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}">
+                                                <DockPanel>
+                                                    <TextBlock Text="🎂" Margin="0,0,10,0"/>
+                                                    <TextBlock FontWeight="Normal" Foreground="{DynamicResource App.Text}"><Run Text="{Binding FullName, Mode=OneWay}"/><Run Text="'s birthday is this week"/></TextBlock>
+                                                </DockPanel>
+                                            </Button>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </Grid>
+            </StackPanel>
+
+            <!-- ═══════ Stylist ═══════ -->
+            <StackPanel Visibility="{Binding IsStylist, Converter={StaticResource BoolToVis}}">
+                <UniformGrid Columns="4">
+                    <Border Style="{StaticResource Kpi}">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource Text.Label}" Text="CLIENTS TODAY"/>
+                            <TextBlock Style="{StaticResource Text.Metric}" b:Anim.Number="{Binding Mine.ClientsToday}"/>
+                            <TextBlock Style="{StaticResource Text.Caption}"><Run Text="{Binding Mine.RemainingToday, Mode=OneWay}"/><Run Text=" still to come"/></TextBlock>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource Kpi}">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource Text.Label}" Text="MY SALES TODAY"/>
+                            <TextBlock Style="{StaticResource Text.Metric}" b:Anim.Format="money" b:Anim.Number="{Binding MySales}"/>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource Kpi}">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource Text.Label}" Text="COMMISSION TODAY"/>
+                            <TextBlock Style="{StaticResource Text.Metric}" b:Anim.Format="money" b:Anim.Number="{Binding MyCommissionToday}"/>
+                            <TextBlock Style="{StaticResource Text.Caption}"><Run Text="This period "/><Run Text="{Binding Mine.CommissionPeriod, Mode=OneWay, Converter={StaticResource Money}}"/></TextBlock>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource Kpi}">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource Text.Label}" Text="TIPS TODAY"/>
+                            <TextBlock Style="{StaticResource Text.Metric}" b:Anim.Format="money" b:Anim.Number="{Binding MyTipsToday}"/>
+                            <TextBlock Style="{StaticResource Text.Caption}"><Run Text="This period "/><Run Text="{Binding Mine.TipsPeriod, Mode=OneWay, Converter={StaticResource Money}}"/></TextBlock>
+                        </StackPanel>
+                    </Border>
+                </UniformGrid>
+                <Border Style="{StaticResource Card}" Margin="0,0,16,16">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource Text.H3}" Text="My day" Margin="0,0,0,10"/>
+                        <ListBox ItemsSource="{Binding Upcoming}" ItemTemplate="{StaticResource ApptRow}" SelectionChanged="Upcoming_SelectionChanged"/>
+                        <TextBlock Style="{StaticResource Text.Muted}" Text="No appointments today — enjoy the breather." Margin="0,8"
+                                   Visibility="{Binding Upcoming.Count, Converter={StaticResource HasValueToVis}, ConverterParameter=invert}"/>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

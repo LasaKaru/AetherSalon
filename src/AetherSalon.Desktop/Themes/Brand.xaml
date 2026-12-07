@@ -1,0 +1,22 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Defaults; ThemeService replaces these at runtime from the owner's chosen brand colour. -->
+    <Color x:Key="C.Brand">#8B6FD6</Color>
+    <SolidColorBrush x:Key="Brand" Color="#8B6FD6"/>
+    <SolidColorBrush x:Key="Brand.Hover" Color="#7A5DC8"/>
+    <SolidColorBrush x:Key="Brand.Soft" Color="#1F8B6FD6"/>
+    <SolidColorBrush x:Key="Brand.Softer" Color="#108B6FD6"/>
+    <SolidColorBrush x:Key="Brand.OnBrand" Color="#FFFFFF"/>
+    <LinearGradientBrush x:Key="Brand.Gradient" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#8B6FD6" Offset="0"/>
+        <GradientStop Color="#C58BC0" Offset="1"/>
+    </LinearGradientBrush>
+
+    <FontFamily x:Key="Font.UI">Segoe UI Variable Text, Segoe UI</FontFamily>
+    <FontFamily x:Key="Font.Display">Segoe UI Variable Display, Segoe UI Semibold, Segoe UI</FontFamily>
+    <FontFamily x:Key="Font.Icons">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
+
+    <CornerRadius x:Key="Radius.Card">16</CornerRadius>
+    <CornerRadius x:Key="Radius.Control">10</CornerRadius>
+    <CornerRadius x:Key="Radius.Pill">999</CornerRadius>
+</ResourceDictionary>

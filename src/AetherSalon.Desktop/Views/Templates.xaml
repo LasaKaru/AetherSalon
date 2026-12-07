@@ -1,0 +1,51 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:vm="clr-namespace:AetherSalon.Desktop.ViewModels"
+                    xmlns:s="clr-namespace:AetherSalon.Desktop.Services"
+                    xmlns:v="clr-namespace:AetherSalon.Desktop.Views"
+                    xmlns:b="clr-namespace:AetherSalon.Desktop.Behaviors"
+                    xmlns:d="clr-namespace:AetherSalon.Desktop.Views.Dialogs">
+    <DataTemplate DataType="{x:Type vm:DashboardViewModel}"><v:DashboardView/></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:CalendarViewModel}"><v:CalendarView/></DataTemplate>
+
+    <DataTemplate DataType="{x:Type vm:AppointmentEditorViewModel}"><d:AppointmentEditorView/></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:WalkInViewModel}"><d:WalkInView/></DataTemplate>
+
+    <!-- Generic dialogs -->
+    <DataTemplate DataType="{x:Type s:ConfirmDialogViewModel}">
+        <StackPanel Margin="24,0,24,22">
+            <TextBlock Text="{Binding Message}" TextWrapping="Wrap" Style="{StaticResource Text.Body}" Margin="0,0,0,22"/>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Style="{StaticResource Button.Secondary}" Content="{Binding CancelText}" Command="{Binding CancelCommand}" Margin="0,0,10,0"
+                        Visibility="{Binding ShowCancel, Converter={StaticResource BoolToVis}}"/>
+                <Button Content="{Binding ConfirmText}" Command="{Binding ConfirmCommand}" IsDefault="True">
+                    <Button.Style>
+                        <Style TargetType="Button" BasedOn="{StaticResource Button.Primary}">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsDanger}" Value="True">
+                                    <Setter Property="Background" Value="{DynamicResource App.Danger}"/>
+                                    <Setter Property="Foreground" Value="White"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Button.Style>
+                </Button>
+            </StackPanel>
+        </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type s:PromptDialogViewModel}">
+        <StackPanel Margin="24,0,24,22">
+            <TextBlock Text="{Binding Message}" TextWrapping="Wrap" Style="{StaticResource Text.Muted}" Margin="0,0,0,12"/>
+            <TextBox Text="{Binding Value, UpdateSourceTrigger=PropertyChanged}" b:Field.Hint="{Binding Hint}" b:Field.AutoFocus="True"
+                     b:Field.EnterCommand="{Binding ConfirmCommand}"
+                     Visibility="{Binding IsSecret, Converter={StaticResource BoolToVis}, ConverterParameter=invert}"/>
+            <PasswordBox b:Field.Password="{Binding Value, Mode=TwoWay}" b:Field.AutoFocus="True"
+                         Visibility="{Binding IsSecret, Converter={StaticResource BoolToVis}}"/>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,22,0,0">
+                <Button Style="{StaticResource Button.Secondary}" Content="Cancel" Command="{Binding CancelCommand}" Margin="0,0,10,0"/>
+                <Button Style="{StaticResource Button.Primary}" Content="OK" Command="{Binding ConfirmCommand}" IsDefault="True"/>
+            </StackPanel>
+        </StackPanel>
+    </DataTemplate>
+</ResourceDictionary>
