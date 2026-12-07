@@ -1,0 +1,60 @@
+<UserControl x:Class="AetherSalon.Desktop.Views.Dialogs.PurchaseOrderEditorView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:b="clr-namespace:AetherSalon.Desktop.Behaviors">
+    <StackPanel Margin="24,4,24,22">
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="170"/>
+            </Grid.ColumnDefinitions>
+            <ComboBox ItemsSource="{Binding SupplierOptions}" SelectedItem="{Binding Supplier}" DisplayMemberPath="Name"/>
+            <DatePicker Grid.Column="1" SelectedDate="{Binding ExpectedDate}" Margin="8,0,0,0" ToolTip="Expected delivery"/>
+        </Grid>
+        <DockPanel Margin="0,16,0,6">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                <Button Style="{StaticResource Button.Ghost}" Content="Add low-stock items" Command="{Binding AddLowStockCommand}" Margin="0,0,6,0"/>
+                <Button Style="{StaticResource Button.Ghost}" Content="+ Add line" Command="{Binding AddLineCommand}"/>
+            </StackPanel>
+            <TextBlock Style="{StaticResource Text.Label}" Text="LINES" VerticalAlignment="Center"/>
+        </DockPanel>
+        <ScrollViewer VerticalScrollBarVisibility="Auto" MaxHeight="360">
+            <ItemsControl ItemsSource="{Binding Lines}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Grid Margin="0,0,0,8" b:Anim.SlideInOnLoad="True">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="110"/>
+                                <ColumnDefinition Width="80"/>
+                                <ColumnDefinition Width="100"/>
+                                <ColumnDefinition Width="100"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <ComboBox ItemsSource="{Binding DataContext.Products, RelativeSource={RelativeSource AncestorType=UserControl}}" SelectedItem="{Binding Product}" IsTextSearchEnabled="True" TextSearch.TextPath="Name">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate><TextBlock><Run Text="{Binding Brand, Mode=OneWay}" Foreground="{DynamicResource App.TextMuted}"/><Run Text=" "/><Run Text="{Binding Name, Mode=OneWay}"/></TextBlock></DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                            <TextBlock Grid.Column="1" Text="{Binding OnHandText}" VerticalAlignment="Center" Margin="10,0,0,0" FontSize="12" Foreground="{DynamicResource App.TextMuted}"/>
+                            <TextBox Grid.Column="2" Text="{Binding Quantity, Converter={StaticResource DecimalText}, UpdateSourceTrigger=PropertyChanged}" Margin="8,0,0,0" b:Anim.SelectAllOnFocus="True" ToolTip="Quantity"/>
+                            <TextBox Grid.Column="3" Text="{Binding UnitCost, Converter={StaticResource DecimalText}, UpdateSourceTrigger=PropertyChanged}" Margin="8,0,0,0" b:Anim.SelectAllOnFocus="True" ToolTip="Unit cost"/>
+                            <TextBlock Grid.Column="4" Text="{Binding LineTotal, Converter={StaticResource Money}}" VerticalAlignment="Center" HorizontalAlignment="Right" FontWeight="SemiBold" Foreground="{DynamicResource App.Text}"/>
+                            <Button Grid.Column="5" Style="{StaticResource Button.Icon}" Content="&#xE711;" Margin="4,0,0,0" ToolTip="Remove"
+                                    Command="{Binding DataContext.RemoveLineCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
+                        </Grid>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+        <TextBox Text="{Binding Notes, UpdateSourceTrigger=PropertyChanged}" b:Field.Hint="Notes for the supplier" Margin="0,8,0,0"/>
+        <DockPanel Margin="0,16,0,0">
+            <TextBlock DockPanel.Dock="Right" Style="{StaticResource Text.H2}" b:Anim.Number="{Binding Total}" b:Anim.Format="money"/>
+            <TextBlock Text="{Binding MinimumText}" VerticalAlignment="Center" Foreground="{DynamicResource App.TextMuted}"/>
+        </DockPanel>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,18,0,0">
+            <Button Style="{StaticResource Button.Ghost}" Content="Cancel" Command="{Binding CancelCommand}" Margin="0,0,8,0"/>
+            <Button Style="{StaticResource Button.Primary}" Content="Save order" Command="{Binding SaveCommand}"/>
+        </StackPanel>
+    </StackPanel>
+</UserControl>

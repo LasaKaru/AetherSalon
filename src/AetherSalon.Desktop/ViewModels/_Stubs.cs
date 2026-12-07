@@ -1,6 +1,5 @@
 using AetherSalon.Desktop.Services;
 namespace AetherSalon.Desktop.ViewModels;
-public sealed class PurchasingViewModel(UiContext ui) : PageViewModel(ui) { public override string Title => "Purchasing"; }
 public sealed class MarketingViewModel(UiContext ui) : PageViewModel(ui) { public override string Title => "Marketing"; }
 public sealed class ReportsViewModel(UiContext ui) : PageViewModel(ui) { public override string Title => "Reports"; }
 public sealed class CashUpViewModel(UiContext ui) : PageViewModel(ui) { public override string Title => "Cash up"; }

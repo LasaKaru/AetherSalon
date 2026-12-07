@@ -20,6 +20,10 @@
     <DataTemplate DataType="{x:Type vm:InventoryViewModel}"><v:InventoryView/></DataTemplate>
     <DataTemplate DataType="{x:Type vm:StockAdjustViewModel}"><d:StockAdjustView/></DataTemplate>
     <DataTemplate DataType="{x:Type vm:ProductEditorViewModel}"><d:ProductEditorView/></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:PurchasingViewModel}"><v:PurchasingView/></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:PurchaseOrderEditorViewModel}"><d:PurchaseOrderEditorView/></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:GrnEditorViewModel}"><d:GrnEditorView/></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:SupplierEditorViewModel}"><d:SupplierEditorView/></DataTemplate>
 
     <DataTemplate DataType="{x:Type vm:AppointmentEditorViewModel}"><d:AppointmentEditorView/></DataTemplate>
     <DataTemplate DataType="{x:Type vm:WalkInViewModel}"><d:WalkInView/></DataTemplate>
