@@ -7,6 +7,7 @@
                     xmlns:d="clr-namespace:AetherSalon.Desktop.Views.Dialogs">
     <DataTemplate DataType="{x:Type vm:DashboardViewModel}"><v:DashboardView/></DataTemplate>
     <DataTemplate DataType="{x:Type vm:CalendarViewModel}"><v:CalendarView/></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:CheckoutViewModel}"><v:CheckoutView/></DataTemplate>
 
     <DataTemplate DataType="{x:Type vm:AppointmentEditorViewModel}"><d:AppointmentEditorView/></DataTemplate>
     <DataTemplate DataType="{x:Type vm:WalkInViewModel}"><d:WalkInView/></DataTemplate>

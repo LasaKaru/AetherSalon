@@ -1,6 +1,5 @@
 using AetherSalon.Desktop.Services;
 namespace AetherSalon.Desktop.ViewModels;
-public sealed class CheckoutViewModel(UiContext ui) : PageViewModel(ui) { public override string Title => "Checkout"; public bool HasLines => false; }
 public sealed class ClientsViewModel(UiContext ui) : PageViewModel(ui) { public override string Title => "Clients"; }
 public sealed class StaffViewModel(UiContext ui) : PageViewModel(ui) { public override string Title => "Staff"; }
 public sealed class ServicesViewModel(UiContext ui) : PageViewModel(ui) { public override string Title => "Services"; }

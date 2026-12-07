@@ -99,8 +99,14 @@ public sealed class HexToBrushConverter : ConverterBase
 /// <summary>Two-way radio binding: IsChecked="{Binding Mode, Converter={StaticResource Equals}, ConverterParameter=Week}".</summary>
 public sealed class EqualsConverter : ConverterBase
 {
-    public override object Convert(object? value, Type t, object? p, CultureInfo c) =>
-        string.Equals(value?.ToString(), p?.ToString(), StringComparison.OrdinalIgnoreCase);
+    public override object Convert(object? value, Type t, object? p, CultureInfo c)
+    {
+        var param = p?.ToString() ?? "";
+        var negate = param.StartsWith('!');
+        if (negate) param = param[1..];
+        var equal = string.Equals(value?.ToString(), param, StringComparison.OrdinalIgnoreCase) ^ negate;
+        return t == typeof(Visibility) ? (equal ? Visibility.Visible : Visibility.Collapsed) : equal;
+    }
 
     public override object? ConvertBack(object? value, Type t, object? p, CultureInfo c)
     {

@@ -1,0 +1,378 @@
+<UserControl x:Class="AetherSalon.Desktop.Views.CheckoutView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:b="clr-namespace:AetherSalon.Desktop.Behaviors"
+             xmlns:ctl="clr-namespace:AetherSalon.Desktop.Controls"
+             xmlns:d="clr-namespace:AetherSalon.Desktop.Views.Dialogs">
+    <UserControl.Resources>
+        <Style x:Key="TotalRow" TargetType="DockPanel">
+            <Setter Property="Margin" Value="0,2"/>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid Margin="28,4,24,20">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="20"/>
+            <ColumnDefinition Width="470"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- ═══════════ Catalogue ═══════════ -->
+        <DockPanel>
+            <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12" LastChildFill="False">
+                <RadioButton Style="{StaticResource ChipRadio}" Content="Services" IsChecked="{Binding Tab, Converter={StaticResource Equals}, ConverterParameter=Services}"/>
+                <RadioButton Style="{StaticResource ChipRadio}" Content="Retail" IsChecked="{Binding Tab, Converter={StaticResource Equals}, ConverterParameter=Retail}"/>
+                <RadioButton Style="{StaticResource ChipRadio}" Content="Gift cards &amp; packages" IsChecked="{Binding Tab, Converter={StaticResource Equals}, ConverterParameter=Packages}"/>
+                <RadioButton Style="{StaticResource ChipRadio}" IsChecked="{Binding Tab, Converter={StaticResource Equals}, ConverterParameter=Tickets}">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="Tickets"/>
+                        <Border Background="{DynamicResource App.Warning}" CornerRadius="9" MinWidth="18" Height="18" Margin="6,0,0,0" Padding="5,0"
+                                Visibility="{Binding OpenTickets.Count, Converter={StaticResource HasValueToVis}}">
+                            <TextBlock Text="{Binding OpenTickets.Count}" Foreground="White" FontSize="11" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                    </StackPanel>
+                </RadioButton>
+                <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
+                    <TextBlock Style="{StaticResource Text.Caption}" Text="Done by" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                    <ComboBox ItemsSource="{Binding StaffChoices}" SelectedItem="{Binding DefaultStaff}" DisplayMemberPath="FullName" Width="170"/>
+                    <Button Style="{StaticResource Button.Icon}" Content="&#xEE6F;" Command="{Binding ScanBarcodeCommand}" ToolTip="Scan barcode" Margin="6,0,0,0"/>
+                </StackPanel>
+            </DockPanel>
+
+            <StackPanel DockPanel.Dock="Top" Visibility="{Binding Tab, Converter={StaticResource Equals}, ConverterParameter=!Tickets}">
+                <TextBox Style="{StaticResource TextBox.Search}" Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}" b:Field.Hint="Search the menu…" Margin="0,0,0,10"/>
+                <ListBox Style="{StaticResource ChipList}" ItemsSource="{Binding Categories}" SelectedItem="{Binding Category}" Margin="0,0,0,6"/>
+            </StackPanel>
+
+            <Grid>
+                <!-- Tiles -->
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel>
+                        <ItemsControl ItemsSource="{Binding Tiles}">
+                            <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Button Style="{StaticResource Button.Tile}" Command="{Binding DataContext.AddTileCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"
+                                            b:Anim.FadeInOnLoad="True" ToolTip="{Binding Name}">
+                                        <Grid>
+                                            <Border Width="4" HorizontalAlignment="Left" CornerRadius="2" Background="{Binding Color, Converter={StaticResource HexBrush}}" Margin="-8,0,0,0"/>
+                                            <DockPanel>
+                                                <DockPanel DockPanel.Dock="Bottom">
+                                                    <TextBlock DockPanel.Dock="Right" Text="LOW" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource App.Warning}"
+                                                               Visibility="{Binding LowStock, Converter={StaticResource BoolToVis}}"/>
+                                                    <TextBlock Text="{Binding Price, Converter={StaticResource Money}}" FontWeight="SemiBold" FontSize="15" Foreground="{DynamicResource App.Text}"/>
+                                                </DockPanel>
+                                                <StackPanel>
+                                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="13" TextWrapping="Wrap" MaxHeight="36" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource App.Text}"/>
+                                                    <TextBlock Text="{Binding Detail}" FontSize="11" Foreground="{DynamicResource App.TextMuted}" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
+                                                </StackPanel>
+                                            </DockPanel>
+                                        </Grid>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <!-- Gift card sale -->
+                        <Border Style="{StaticResource Card.Flat}" Margin="0,6,10,0" Visibility="{Binding Tab, Converter={StaticResource Equals}, ConverterParameter=Packages}" x:Name="GiftPanel">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource Text.H3}" Text="Sell a gift card"/>
+                                <TextBlock Style="{StaticResource Text.Caption}" Text="A unique code is generated and printed on the receipt." Margin="0,2,0,12"/>
+                                <WrapPanel>
+                                    <Button Style="{StaticResource Button.Secondary}" Content="25" Margin="0,0,6,6" Click="GiftValue_Click" Tag="25"/>
+                                    <Button Style="{StaticResource Button.Secondary}" Content="50" Margin="0,0,6,6" Click="GiftValue_Click" Tag="50"/>
+                                    <Button Style="{StaticResource Button.Secondary}" Content="100" Margin="0,0,6,6" Click="GiftValue_Click" Tag="100"/>
+                                    <Button Style="{StaticResource Button.Secondary}" Content="150" Margin="0,0,6,6" Click="GiftValue_Click" Tag="150"/>
+                                </WrapPanel>
+                                <DockPanel Margin="0,6,0,0">
+                                    <Button DockPanel.Dock="Right" Style="{StaticResource Button.Primary}" Content="Add gift card" Command="{Binding AddGiftCardCommand}" Margin="8,0,0,0"/>
+                                    <TextBox DockPanel.Dock="Left" Width="110" Text="{Binding GiftCardValue, Converter={StaticResource DecimalText}}" Margin="0,0,8,0" b:Anim.SelectAllOnFocus="True"/>
+                                    <TextBox Text="{Binding GiftCardRecipient, UpdateSourceTrigger=PropertyChanged}" b:Field.Hint="Recipient name (optional)"/>
+                                </DockPanel>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- Open tickets & today's sales -->
+                <Grid Background="{DynamicResource App.Background}" Visibility="{Binding Tab, Converter={StaticResource Equals}, ConverterParameter=Tickets}" x:Name="TicketsPanel">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="16"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Border Style="{StaticResource Card.Flat}">
+                        <DockPanel>
+                            <TextBlock DockPanel.Dock="Top" Style="{StaticResource Text.H3}" Text="Open &amp; parked tickets" Margin="0,0,0,10"/>
+                            <Grid>
+                                <ListBox ItemsSource="{Binding OpenTickets}" SelectionChanged="Open_SelectionChanged">
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <DockPanel>
+                                                <TextBlock DockPanel.Dock="Right" Text="{Binding Balance, Converter={StaticResource Money}, StringFormat='{}{0} due'}" FontWeight="SemiBold" Foreground="{DynamicResource App.Warning}"/>
+                                                <StackPanel>
+                                                    <TextBlock FontWeight="SemiBold" Foreground="{DynamicResource App.Text}"><Run Text="{Binding Number, Mode=OneWay}"/><Run Text=" · "/><Run Text="{Binding Client.FullName, Mode=OneWay, FallbackValue='Walk-in'}"/></TextBlock>
+                                                    <TextBlock FontSize="12" Foreground="{DynamicResource App.TextMuted}" Text="{Binding OpenedAt, StringFormat='opened {0:h:mm tt}'}"/>
+                                                </StackPanel>
+                                            </DockPanel>
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </ListBox>
+                                <TextBlock Style="{StaticResource Text.Muted}" Text="No open tickets." Visibility="{Binding OpenTickets.Count, Converter={StaticResource HasValueToVis}, ConverterParameter=invert}"/>
+                            </Grid>
+                        </DockPanel>
+                    </Border>
+                    <Border Grid.Column="2" Style="{StaticResource Card.Flat}">
+                        <DockPanel>
+                            <TextBlock DockPanel.Dock="Top" Style="{StaticResource Text.H3}" Text="Today's sales" Margin="0,0,0,10"/>
+                            <ListBox ItemsSource="{Binding RecentSales}" SelectionChanged="Recent_SelectionChanged">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <DockPanel>
+                                            <TextBlock DockPanel.Dock="Right" Text="{Binding Total, Converter={StaticResource Money}}" FontWeight="SemiBold" Foreground="{DynamicResource App.Text}"/>
+                                            <StackPanel>
+                                                <TextBlock FontWeight="SemiBold" Foreground="{DynamicResource App.Text}"><Run Text="{Binding Number, Mode=OneWay}"/><Run Text=" · "/><Run Text="{Binding Client.FullName, Mode=OneWay, FallbackValue='Walk-in'}"/></TextBlock>
+                                                <TextBlock FontSize="12" Foreground="{DynamicResource App.TextMuted}"><Run Text="{Binding ClosedAt, StringFormat='{}{0:h:mm tt}', Mode=OneWay}"/><Run Text=" · "/><Run Text="{Binding Status, Mode=OneWay}"/></TextBlock>
+                                            </StackPanel>
+                                        </DockPanel>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                        </DockPanel>
+                    </Border>
+                </Grid>
+            </Grid>
+        </DockPanel>
+
+        <!-- ═══════════ Ticket ═══════════ -->
+        <Border Grid.Column="2" Style="{StaticResource Card}" Padding="0">
+            <Grid>
+                <DockPanel>
+                    <!-- Client -->
+                    <StackPanel DockPanel.Dock="Top" Margin="18,16,18,8">
+                        <DockPanel Margin="0,0,0,8">
+                            <Button DockPanel.Dock="Right" Style="{StaticResource Button.Ghost}" Content="New sale" Command="{Binding NewSaleCommand}" MinHeight="30"/>
+                            <TextBlock Style="{StaticResource Text.H3}" Text="{Binding Subtitle}" VerticalAlignment="Center"/>
+                        </DockPanel>
+                        <d:ClientPickerView DataContext="{Binding Client}"/>
+                        <WrapPanel Margin="0,6,0,0" Visibility="{Binding HasClient, Converter={StaticResource BoolToVis}}">
+                            <Border Style="{StaticResource Pill}" Margin="0,0,6,0" Background="{DynamicResource Brand.Soft}" Visibility="{Binding PointsText, Converter={StaticResource HasValueToVis}}">
+                                <TextBlock Text="{Binding PointsText}" FontSize="11.5" Foreground="{DynamicResource Brand}" FontWeight="SemiBold"/>
+                            </Border>
+                            <Border Style="{StaticResource Pill}" Margin="0,0,6,0" Background="{DynamicResource App.WarningSoft}" Visibility="{Binding MembershipText, Converter={StaticResource HasValueToVis}}">
+                                <TextBlock Text="{Binding MembershipText}" FontSize="11.5" Foreground="{DynamicResource App.Warning}" FontWeight="SemiBold"/>
+                            </Border>
+                            <ItemsControl ItemsSource="{Binding WalletPackages}">
+                                <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Style="{StaticResource Pill}" Margin="0,0,6,0" Background="{DynamicResource App.SuccessSoft}">
+                                            <TextBlock FontSize="11.5" Foreground="{DynamicResource App.Success}" FontWeight="SemiBold"><Run Text="{Binding Name, Mode=OneWay}"/><Run Text=" · "/><Run Text="{Binding RemainingSessions, Mode=OneWay}"/><Run Text=" left"/></TextBlock>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </WrapPanel>
+                    </StackPanel>
+
+                    <!-- Totals & payment -->
+                    <Border DockPanel.Dock="Bottom" Background="{DynamicResource App.SurfaceAlt}" CornerRadius="0,0,16,16" Padding="18,14">
+                        <StackPanel>
+                            <!-- Tip -->
+                            <DockPanel Margin="0,0,0,10">
+                                <TextBlock Text="Tip" Width="44" VerticalAlignment="Center" Foreground="{DynamicResource App.TextMuted}" FontWeight="SemiBold"/>
+                                <Button DockPanel.Dock="Right" Style="{StaticResource Button.Secondary}" Content="Set" MinHeight="34" Padding="12,0" Command="{Binding ApplyCustomTipCommand}"/>
+                                <TextBox DockPanel.Dock="Right" Width="76" MinHeight="34" Margin="6,0" Text="{Binding CustomTip, Converter={StaticResource DecimalText}}" b:Anim.SelectAllOnFocus="True"
+                                         b:Field.EnterCommand="{Binding ApplyCustomTipCommand}"/>
+                                <StackPanel Orientation="Horizontal">
+                                    <Button Style="{StaticResource Button.Outline}" Content="None" MinHeight="34" Padding="10,0" Margin="0,0,4,0" Command="{Binding NoTipCommand}"/>
+                                    <ItemsControl ItemsSource="{Binding TipPresets}">
+                                        <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Button Style="{StaticResource Button.Outline}" MinHeight="34" Padding="10,0" Margin="0,0,4,0" Content="{Binding Converter={StaticResource Percent}}"
+                                                        Command="{Binding DataContext.TipPercentCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </DockPanel>
+                            <ItemsControl ItemsSource="{Binding TipSplit}" Margin="44,-4,0,8">
+                                <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock FontSize="11" Foreground="{DynamicResource App.TextMuted}" Margin="0,0,10,0">
+                                            <Run Text="{Binding Amount, Mode=OneWay, Converter={StaticResource Money}}"/><Run Text=" → "/><Run Text="{Binding Name, Mode=OneWay}"/>
+                                        </TextBlock>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+
+                            <!-- Promo / discount -->
+                            <DockPanel Margin="0,0,0,10">
+                                <Button DockPanel.Dock="Right" Style="{StaticResource Button.Outline}" Content="% Discount" MinHeight="34" Padding="10,0" Command="{Binding TicketDiscountCommand}" Margin="6,0,0,0"/>
+                                <Button DockPanel.Dock="Right" Style="{StaticResource Button.Secondary}" Content="Apply" MinHeight="34" Padding="12,0" Command="{Binding ApplyPromoCommand}" Margin="6,0,0,0"/>
+                                <TextBox MinHeight="34" Text="{Binding PromoCode, UpdateSourceTrigger=PropertyChanged}" b:Field.Hint="Promo code" CharacterCasing="Upper" b:Field.EnterCommand="{Binding ApplyPromoCommand}"/>
+                            </DockPanel>
+
+                            <!-- Totals -->
+                            <DockPanel Style="{StaticResource TotalRow}"><TextBlock Text="Subtotal" Foreground="{DynamicResource App.TextMuted}"/><TextBlock Text="{Binding Subtotal, Converter={StaticResource Money}}" HorizontalAlignment="Right" Foreground="{DynamicResource App.Text}"/></DockPanel>
+                            <DockPanel Style="{StaticResource TotalRow}" Visibility="{Binding DiscountTotal, Converter={StaticResource HasValueToVis}}"><TextBlock Text="Discounts" Foreground="{DynamicResource App.Success}"/><TextBlock Text="{Binding DiscountTotal, Converter={StaticResource Money}, StringFormat='−{0}'}" HorizontalAlignment="Right" Foreground="{DynamicResource App.Success}"/></DockPanel>
+                            <DockPanel Style="{StaticResource TotalRow}"><TextBlock Text="{Binding TaxLabel}" Foreground="{DynamicResource App.TextMuted}"/><TextBlock Text="{Binding TaxTotal, Converter={StaticResource Money}}" HorizontalAlignment="Right" Foreground="{DynamicResource App.Text}"/></DockPanel>
+                            <DockPanel Style="{StaticResource TotalRow}" Visibility="{Binding TipTotal, Converter={StaticResource HasValueToVis}}"><TextBlock Text="Tip" Foreground="{DynamicResource App.TextMuted}"/><TextBlock Text="{Binding TipTotal, Converter={StaticResource Money}}" HorizontalAlignment="Right" Foreground="{DynamicResource App.Text}"/></DockPanel>
+                            <DockPanel Margin="0,6,0,0">
+                                <TextBlock Text="Total" FontSize="18" FontWeight="SemiBold" Foreground="{DynamicResource App.Text}" VerticalAlignment="Bottom"/>
+                                <TextBlock Style="{StaticResource Text.Metric}" FontSize="28" HorizontalAlignment="Right" b:Anim.Format="money" b:Anim.Number="{Binding Total}"/>
+                            </DockPanel>
+
+                            <!-- Payments taken -->
+                            <ItemsControl ItemsSource="{Binding Payments}" Margin="0,6,0,0">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <DockPanel Margin="0,2" b:Anim.SlideInOnLoad="True">
+                                            <Button DockPanel.Dock="Right" Style="{StaticResource Button.Icon}" Width="28" Height="28" FontSize="11" Content="&#xE711;" ToolTip="Remove payment"
+                                                    Command="{Binding DataContext.RemovePaymentCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"
+                                                    Visibility="{Binding Persisted, Converter={StaticResource BoolToVis}, ConverterParameter=invert}"/>
+                                            <TextBlock DockPanel.Dock="Right" Text="{Binding Payment.Amount, Converter={StaticResource Money}}" FontWeight="SemiBold" Foreground="{DynamicResource App.Success}" VerticalAlignment="Center"/>
+                                            <TextBlock VerticalAlignment="Center" Foreground="{DynamicResource App.TextMuted}"><Run Text="✓ "/><Run Text="{Binding Label, Mode=OneWay}"/></TextBlock>
+                                        </DockPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <DockPanel Margin="0,4,0,10" Visibility="{Binding Paid, Converter={StaticResource HasValueToVis}}">
+                                <TextBlock Text="Balance due" FontWeight="SemiBold" Foreground="{DynamicResource App.Warning}"/>
+                                <TextBlock Text="{Binding Balance, Converter={StaticResource Money}}" HorizontalAlignment="Right" FontWeight="SemiBold" Foreground="{DynamicResource App.Warning}"/>
+                            </DockPanel>
+
+                            <!-- Tender -->
+                            <ListBox Style="{StaticResource ChipList}" ItemsSource="{Binding Methods}" SelectedItem="{Binding Method}" Margin="0,6,0,2">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate><TextBlock Text="{Binding Converter={StaticResource Humanize}}"/></DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                            <ItemsControl ItemsSource="{Binding QuickCashAmounts}" Margin="0,0,0,6">
+                                <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Button Style="{StaticResource Button.Ghost}" MinHeight="28" Padding="8,0" Margin="0,0,4,0" FontSize="12" Content="{Binding Converter={StaticResource Money}}"
+                                                Command="{Binding DataContext.QuickCashCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}" ToolTip="Cash tendered"/>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <DockPanel>
+                                <Button DockPanel.Dock="Right" Style="{StaticResource Button.Primary}" Command="{Binding AddPaymentCommand}" Margin="8,0,0,0" MinWidth="120">
+                                    <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Icon}" Text="&#xE8C7;" FontSize="13" Margin="0,0,8,0"/><TextBlock Text="Take payment"/></StackPanel>
+                                </Button>
+                                <TextBox DockPanel.Dock="Left" Width="110" Text="{Binding Amount, Converter={StaticResource DecimalText}, UpdateSourceTrigger=PropertyChanged}" FontSize="16" FontWeight="SemiBold"
+                                         b:Anim.SelectAllOnFocus="True" b:Field.EnterCommand="{Binding AddPaymentCommand}"/>
+                                <TextBox Margin="8,0,0,0" Text="{Binding Reference, UpdateSourceTrigger=PropertyChanged}" b:Field.Hint="{Binding ReferenceHint}"
+                                         Visibility="{Binding NeedsReference, Converter={StaticResource BoolToVis}}"/>
+                            </DockPanel>
+                            <DockPanel Margin="0,10,0,0">
+                                <Button DockPanel.Dock="Left" Style="{StaticResource Button.Ghost}" Content="Void / refund" Command="{Binding VoidCommand}" Foreground="{DynamicResource App.Danger}"
+                                        Visibility="{Binding CanVoid, Converter={StaticResource BoolToVis}}"/>
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                    <Button Style="{StaticResource Button.Secondary}" Content="Park" Command="{Binding ParkCommand}" Margin="0,0,8,0" ToolTip="Save the ticket and serve someone else"/>
+                                    <Button Style="{StaticResource Button.Success}" Content="Complete sale" Command="{Binding CompleteCommand}" IsEnabled="{Binding IsPaidInFull}"/>
+                                </StackPanel>
+                            </DockPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Lines -->
+                    <Grid>
+                        <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="18,0">
+                            <ItemsControl ItemsSource="{Binding Lines}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border BorderBrush="{DynamicResource App.Border}" BorderThickness="0,0,0,1" Padding="0,10" b:Anim.SlideInOnLoad="True">
+                                            <DockPanel>
+                                                <Border DockPanel.Dock="Left" Width="34" Height="34" CornerRadius="10" Background="{DynamicResource Brand.Softer}" Margin="0,0,10,0" VerticalAlignment="Top">
+                                                    <TextBlock Style="{StaticResource Icon}" Text="{Binding Glyph}" FontSize="14" Foreground="{DynamicResource Brand}"/>
+                                                </Border>
+                                                <StackPanel DockPanel.Dock="Right" Margin="8,0,0,0" HorizontalAlignment="Right">
+                                                    <TextBlock Text="{Binding Line.LineTotal, Converter={StaticResource Money}}" FontWeight="SemiBold" FontSize="14.5" HorizontalAlignment="Right" Foreground="{DynamicResource App.Text}"/>
+                                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,4,0,0">
+                                                        <Button Style="{StaticResource Button.Icon}" Width="26" Height="26" FontSize="11" Content="&#xE949;" Command="{Binding DecreaseCommand}" ToolTip="Less"
+                                                                Visibility="{Binding IsProduct, Converter={StaticResource BoolToVis}}"/>
+                                                        <Button Style="{StaticResource Button.Icon}" Width="26" Height="26" FontSize="11" Content="&#xE948;" Command="{Binding IncreaseCommand}" ToolTip="More"
+                                                                Visibility="{Binding IsProduct, Converter={StaticResource BoolToVis}}"/>
+                                                        <Button Style="{StaticResource Button.Icon}" Width="26" Height="26" FontSize="11" Content="&#xE7B5;" Command="{Binding RedeemCommand}" ToolTip="Redeem from client's package"
+                                                                Visibility="{Binding CanRedeemPackage, Converter={StaticResource BoolToVis}}" Foreground="{DynamicResource App.Success}"/>
+                                                        <Button Style="{StaticResource Button.Icon}" Width="26" Height="26" FontSize="11" Content="&#xE8EC;" Command="{Binding DiscountCommand}" ToolTip="Discount this line"/>
+                                                        <Button Style="{StaticResource Button.Icon}" Width="26" Height="26" FontSize="11" Content="&#xE74D;" Command="{Binding RemoveCommand}" ToolTip="Remove"/>
+                                                    </StackPanel>
+                                                </StackPanel>
+                                                <StackPanel>
+                                                    <TextBlock FontWeight="SemiBold" Foreground="{DynamicResource App.Text}" TextWrapping="Wrap">
+                                                        <Run Text="{Binding Line.Description, Mode=OneWay}"/><Run Text="{Binding Line.Quantity, Mode=OneWay, StringFormat=' × {0:0.##}'}"/>
+                                                    </TextBlock>
+                                                    <TextBlock FontSize="11.5" Foreground="{DynamicResource App.TextMuted}" Text="{Binding Line.Reference}" Visibility="{Binding Line.Reference, Converter={StaticResource HasValueToVis}}"/>
+                                                    <ComboBox ItemsSource="{Binding StaffChoices}" SelectedItem="{Binding StaffMember}" DisplayMemberPath="FullName" MinHeight="30" FontSize="12.5" Margin="0,6,0,0" MaxWidth="200" HorizontalAlignment="Left"
+                                                              Visibility="{Binding HasStaff, Converter={StaticResource BoolToVis}}"/>
+                                                    <TextBlock FontSize="11.5" Foreground="{DynamicResource App.Success}" Text="{Binding DiscountText}" Margin="0,4,0,0" Visibility="{Binding HasDiscount, Converter={StaticResource BoolToVis}}"/>
+                                                    <TextBlock FontSize="11.5" Foreground="{DynamicResource App.Success}" Text="Redeemed from package" Margin="0,4,0,0" Visibility="{Binding IsRedeemed, Converter={StaticResource BoolToVis}}"/>
+                                                </StackPanel>
+                                            </DockPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Visibility="{Binding HasLines, Converter={StaticResource BoolToVis}, ConverterParameter=invert}">
+                            <TextBlock Style="{StaticResource Icon}" Text="&#xE7BF;" FontSize="36" Foreground="{DynamicResource App.TextFaint}"/>
+                            <TextBlock Style="{StaticResource Text.Muted}" Text="Tap a service or product to start" Margin="0,10,0,0"/>
+                        </StackPanel>
+                    </Grid>
+                </DockPanel>
+
+                <!-- ═══════════ Success ═══════════ -->
+                <Border Background="{DynamicResource App.Surface}" CornerRadius="16" Visibility="{Binding ShowSuccess, Converter={StaticResource BoolToVis}}">
+                    <StackPanel VerticalAlignment="Center" Margin="28">
+                        <ctl:SuccessCheck HorizontalAlignment="Center"/>
+                        <TextBlock Style="{StaticResource Text.H2}" Text="Payment complete" HorizontalAlignment="Center" Margin="0,18,0,2"/>
+                        <TextBlock Style="{StaticResource Text.Muted}" HorizontalAlignment="Center"><Run Text="{Binding Subtitle, Mode=OneWay}"/><Run Text=" · "/><Run Text="{Binding Total, Mode=OneWay, Converter={StaticResource Money}}"/></TextBlock>
+
+                        <Border Style="{StaticResource Panel.Soft}" Margin="0,22,0,0" HorizontalAlignment="Center" Padding="22,12"
+                                Visibility="{Binding ChangeDue, Converter={StaticResource HasValueToVis}}">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource Text.Label}" Text="CHANGE DUE" HorizontalAlignment="Center"/>
+                                <TextBlock Style="{StaticResource Text.Metric}" Text="{Binding ChangeDue, Converter={StaticResource Money}}" HorizontalAlignment="Center"/>
+                            </StackPanel>
+                        </Border>
+                        <TextBlock HorizontalAlignment="Center" Margin="0,12,0,0" Foreground="{DynamicResource Brand}" FontWeight="SemiBold"
+                                   Text="{Binding PointsEarned, StringFormat='+{0} loyalty points earned ✨'}" Visibility="{Binding PointsEarned, Converter={StaticResource HasValueToVis}}"/>
+
+                        <UniformGrid Columns="3" Margin="0,22,0,0">
+                            <Button Style="{StaticResource Button.Outline}" Margin="0,0,6,0" Command="{Binding PrintReceiptCommand}">
+                                <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Icon}" Text="&#xE749;" FontSize="13" Margin="0,0,8,0"/><TextBlock Text="Print"/></StackPanel>
+                            </Button>
+                            <Button Style="{StaticResource Button.Outline}" Margin="3,0" Command="{Binding SavePdfCommand}">
+                                <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Icon}" Text="&#xEA90;" FontSize="13" Margin="0,0,8,0"/><TextBlock Text="PDF"/></StackPanel>
+                            </Button>
+                            <Button Style="{StaticResource Button.Outline}" Margin="6,0,0,0" Command="{Binding ShareWhatsAppCommand}">
+                                <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Icon}" Text="&#xE8BD;" FontSize="13" Margin="0,0,8,0"/><TextBlock Text="WhatsApp"/></StackPanel>
+                            </Button>
+                        </UniformGrid>
+
+                        <Border Background="{DynamicResource Brand.Softer}" CornerRadius="12" Padding="14" Margin="0,18,0,0"
+                                Visibility="{Binding RebookText, Converter={StaticResource HasValueToVis}}">
+                            <StackPanel>
+                                <TextBlock Text="Rebook before they leave" FontWeight="SemiBold" Foreground="{DynamicResource Brand}"/>
+                                <TextBlock Text="{Binding RebookText}" TextWrapping="Wrap" Margin="0,4,0,10" Foreground="{DynamicResource App.Text}"/>
+                                <Button Style="{StaticResource Button.Primary}" Content="Book this slot" HorizontalAlignment="Left" Command="{Binding BookRebookCommand}"
+                                        Visibility="{Binding RebookSlot, Converter={StaticResource HasValueToVis}}"/>
+                            </StackPanel>
+                        </Border>
+
+                        <DockPanel Margin="0,22,0,0">
+                            <Button DockPanel.Dock="Left" Style="{StaticResource Button.Ghost}" Content="Refund" Command="{Binding VoidCommand}" Foreground="{DynamicResource App.Danger}"
+                                    Visibility="{Binding CanVoid, Converter={StaticResource BoolToVis}}"/>
+                            <Button Style="{StaticResource Button.Primary}" Content="New sale" Command="{Binding NewSaleCommand}" HorizontalAlignment="Right" MinWidth="160"/>
+                        </DockPanel>
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>
