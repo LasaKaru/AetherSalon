@@ -1,0 +1,72 @@
+<UserControl x:Class="AetherSalon.Desktop.Views.Dialogs.ProductEditorView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:b="clr-namespace:AetherSalon.Desktop.Behaviors">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" MaxHeight="700">
+        <StackPanel Margin="24,4,24,22">
+            <ListBox Style="{StaticResource ChipList}" ItemsSource="{Binding KindOptions}" SelectedItem="{Binding Kind}" Margin="0,0,0,10"/>
+            <UniformGrid Columns="2">
+                <TextBox Text="{Binding Brand, UpdateSourceTrigger=PropertyChanged}" b:Field.Hint="Brand" Margin="0,0,6,8"/>
+                <TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" b:Field.Hint="Product name" b:Field.AutoFocus="True" Margin="6,0,0,8"/>
+                <ComboBox ItemsSource="{Binding CategoryOptions}" Text="{Binding Category, UpdateSourceTrigger=PropertyChanged}" IsEditable="True" Margin="0,0,6,8" ToolTip="Category / shelf"/>
+                <TextBox Text="{Binding Sku, UpdateSourceTrigger=PropertyChanged}" b:Field.Hint="SKU" Margin="6,0,0,8"/>
+            </UniformGrid>
+            <TextBox Text="{Binding Barcode, UpdateSourceTrigger=PropertyChanged}" b:Field.Hint="Barcode (scan into this box)" b:Field.Icon="&#xEE6F;"/>
+
+            <TextBlock Style="{StaticResource Text.Label}" Text="UNITS" Margin="0,18,0,6"/>
+            <UniformGrid Columns="2">
+                <StackPanel Margin="0,0,6,0">
+                    <TextBlock Style="{StaticResource Text.Caption}" Text="Measured in" Margin="0,0,0,4"/>
+                    <ComboBox ItemsSource="{Binding UnitOptions}" SelectedItem="{Binding BaseUnit}"/>
+                </StackPanel>
+                <StackPanel Margin="6,0,0,0">
+                    <TextBlock Style="{StaticResource Text.Caption}" Text="Amount per bottle / tube / box" Margin="0,0,0,4"/>
+                    <TextBox Text="{Binding ContainerSize, Converter={StaticResource DecimalText}, UpdateSourceTrigger=PropertyChanged}" b:Anim.SelectAllOnFocus="True"/>
+                </StackPanel>
+            </UniformGrid>
+
+            <TextBlock Style="{StaticResource Text.Label}" Text="PRICING" Margin="0,18,0,6"/>
+            <UniformGrid Columns="3">
+                <StackPanel Margin="0,0,6,0">
+                    <TextBlock Style="{StaticResource Text.Caption}" Text="Cost per container" Margin="0,0,0,4"/>
+                    <TextBox Text="{Binding CostPrice, Converter={StaticResource DecimalText}, UpdateSourceTrigger=PropertyChanged}" b:Anim.SelectAllOnFocus="True"/>
+                </StackPanel>
+                <StackPanel Margin="6,0,6,0" IsEnabled="{Binding IsSellable}">
+                    <TextBlock Style="{StaticResource Text.Caption}" Text="Retail price" Margin="0,0,0,4"/>
+                    <TextBox Text="{Binding RetailPrice, Converter={StaticResource DecimalText}, UpdateSourceTrigger=PropertyChanged}" b:Anim.SelectAllOnFocus="True"/>
+                </StackPanel>
+                <StackPanel Margin="6,0,0,0">
+                    <TextBlock Style="{StaticResource Text.Caption}" Text="Tax %" Margin="0,0,0,4"/>
+                    <TextBox Text="{Binding TaxPercent, Converter={StaticResource DecimalText}}" b:Anim.SelectAllOnFocus="True"/>
+                </StackPanel>
+            </UniformGrid>
+            <TextBlock Style="{StaticResource Text.Caption}" Margin="0,6,0,0"><Run Text="{Binding CostPerUnitText, Mode=OneWay}"/><Run Text="   "/><Run Text="{Binding MarkupText, Mode=OneWay}" Foreground="{DynamicResource Brand}"/></TextBlock>
+
+            <TextBlock Style="{StaticResource Text.Label}" Text="RESTOCKING" Margin="0,18,0,6"/>
+            <UniformGrid Columns="3">
+                <StackPanel Margin="0,0,6,0">
+                    <TextBlock Style="{StaticResource Text.Caption}" Margin="0,0,0,4"><Run Text="Reorder when below ("/><Run Text="{Binding BaseUnit, Mode=OneWay}"/><Run Text=")"/></TextBlock>
+                    <TextBox Text="{Binding ReorderLevel, Converter={StaticResource DecimalText}}" b:Anim.SelectAllOnFocus="True"/>
+                </StackPanel>
+                <StackPanel Margin="6,0,6,0">
+                    <TextBlock Style="{StaticResource Text.Caption}" Text="Order quantity (0 = auto)" Margin="0,0,0,4"/>
+                    <TextBox Text="{Binding ReorderQuantity, Converter={StaticResource DecimalText}}" b:Anim.SelectAllOnFocus="True"/>
+                </StackPanel>
+                <StackPanel Margin="6,0,0,0">
+                    <TextBlock Style="{StaticResource Text.Caption}" Text="Supplier" Margin="0,0,0,4"/>
+                    <ComboBox ItemsSource="{Binding Suppliers}" SelectedItem="{Binding Supplier}" DisplayMemberPath="Name"/>
+                </StackPanel>
+            </UniformGrid>
+            <StackPanel Margin="0,10,0,0" Visibility="{Binding IsNew, Converter={StaticResource BoolToVis}}">
+                <TextBlock Style="{StaticResource Text.Caption}" Text="Opening stock (containers)" Margin="0,0,0,4"/>
+                <TextBox Text="{Binding OpeningStock, Converter={StaticResource DecimalText}}" Width="160" HorizontalAlignment="Left" b:Anim.SelectAllOnFocus="True"/>
+            </StackPanel>
+            <CheckBox Style="{StaticResource Switch}" Content="Active" IsChecked="{Binding IsActive}" Margin="0,14,0,0"/>
+
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,22,0,0">
+                <Button Style="{StaticResource Button.Ghost}" Content="Cancel" Command="{Binding CancelCommand}" Margin="0,0,8,0"/>
+                <Button Style="{StaticResource Button.Primary}" Content="Save product" Command="{Binding SaveCommand}"/>
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

@@ -1,0 +1,242 @@
+<UserControl x:Class="AetherSalon.Desktop.Views.InventoryView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:b="clr-namespace:AetherSalon.Desktop.Behaviors"
+             xmlns:ctl="clr-namespace:AetherSalon.Desktop.Controls">
+    <DockPanel Margin="28,4,24,20">
+        <!-- KPIs -->
+        <UniformGrid DockPanel.Dock="Top" Columns="4" Margin="0,0,-14,14">
+            <Border Style="{StaticResource Card}" Padding="18,14" Margin="0,0,14,0">
+                <StackPanel><TextBlock Style="{StaticResource Text.Caption}" Text="Retail stock at cost"/><TextBlock Style="{StaticResource Text.H2}" b:Anim.Number="{Binding Valuation.RetailCostValue}" b:Anim.Format="money"/></StackPanel>
+            </Border>
+            <Border Style="{StaticResource Card}" Padding="18,14" Margin="0,0,14,0">
+                <StackPanel><TextBlock Style="{StaticResource Text.Caption}" Text="Retail stock at sell price"/><TextBlock Style="{StaticResource Text.H2}" b:Anim.Number="{Binding Valuation.RetailSellValue}" b:Anim.Format="money"/></StackPanel>
+            </Border>
+            <Border Style="{StaticResource Card}" Padding="18,14" Margin="0,0,14,0">
+                <StackPanel><TextBlock Style="{StaticResource Text.Caption}" Text="Backbar at cost"/><TextBlock Style="{StaticResource Text.H2}" b:Anim.Number="{Binding Valuation.BackbarCostValue}" b:Anim.Format="money"/></StackPanel>
+            </Border>
+            <Border Style="{StaticResource Card}" Padding="18,14" Margin="0,0,14,0">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource Text.Caption}" Text="Low or out of stock"/>
+                    <TextBlock Style="{StaticResource Text.H2}" Foreground="{DynamicResource App.Warning}" b:Anim.Number="{Binding Valuation.LowStockCount}" b:Anim.Format="0"/>
+                </StackPanel>
+            </Border>
+        </UniformGrid>
+
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12" LastChildFill="False">
+            <ListBox Style="{StaticResource ChipList}" ItemsSource="{Binding Tabs}" SelectedItem="{Binding Tab}"/>
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                <Button Style="{StaticResource Button.Icon}" Content="&#xEE6F;" Command="{Binding ScanCommand}" ToolTip="Find by barcode" Margin="0,0,8,0"/>
+                <Button Style="{StaticResource Button.Primary}" Command="{Binding AddProductCommand}" Visibility="{Binding CanCreate, Converter={StaticResource BoolToVis}}">
+                    <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Icon}" Text="&#xE710;" FontSize="13" Margin="0,0,8,0" Foreground="{DynamicResource Brand.OnBrand}"/><TextBlock Text="New product"/></StackPanel>
+                </Button>
+            </StackPanel>
+        </DockPanel>
+
+        <Grid>
+            <!-- ═══ Stock ═══ -->
+            <DockPanel Visibility="{Binding Tab, Converter={StaticResource Equals}, ConverterParameter=Stock}">
+                <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12" LastChildFill="False">
+                    <ListBox Style="{StaticResource ChipList}" ItemsSource="{Binding Kinds}" SelectedItem="{Binding Kind}" Margin="0,0,12,0"/>
+                    <TextBox Style="{StaticResource TextBox.Search}" Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}" b:Field.Hint="Name, brand, SKU or barcode" Width="300"/>
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                        <CheckBox Style="{StaticResource Switch}" Content="Low stock only" IsChecked="{Binding LowOnly}" Margin="0,0,16,0" VerticalAlignment="Center"/>
+                        <CheckBox Content="Show inactive" IsChecked="{Binding ShowInactive}" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </DockPanel>
+                <Border Style="{StaticResource Card.Flat}" Padding="6">
+                    <Grid>
+                        <DataGrid x:Name="StockGrid" ItemsSource="{Binding Rows}" SelectedItem="{Binding Selected}" MouseDoubleClick="StockGrid_DoubleClick">
+                            <DataGrid.Columns>
+                                <DataGridTemplateColumn Header="PRODUCT" Width="*">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <StackPanel VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                                                <TextBlock FontSize="11.5" Foreground="{DynamicResource App.TextMuted}">
+                                                    <Run Text="{Binding Product.Sku, Mode=OneWay}"/><Run Text=" · "/><Run Text="{Binding Product.Category, Mode=OneWay}"/>
+                                                </TextBlock>
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTextColumn Header="TYPE" Binding="{Binding Product.Kind}" Width="80"/>
+                                <DataGridTemplateColumn Header="ON HAND" Width="190">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <StackPanel VerticalAlignment="Center" Margin="0,0,14,0">
+                                                <DockPanel>
+                                                    <TextBlock DockPanel.Dock="Right" Text="LOW" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource App.Warning}"
+                                                               Visibility="{Binding IsLow, Converter={StaticResource BoolToVis}}"/>
+                                                    <TextBlock Text="{Binding OnHandText}" FontWeight="SemiBold"/>
+                                                </DockPanel>
+                                                <Grid Height="4" Margin="0,4,0,0">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="{Binding Level, Converter={StaticResource Star}}"/>
+                                                        <ColumnDefinition Width="{Binding LevelRest, Converter={StaticResource Star}}"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <Border Grid.ColumnSpan="2" CornerRadius="2" Background="{DynamicResource App.SurfaceAlt}"/>
+                                                    <Border CornerRadius="2">
+                                                        <Border.Style>
+                                                            <Style TargetType="Border">
+                                                                <Setter Property="Background" Value="{DynamicResource App.Success}"/>
+                                                                <Style.Triggers>
+                                                                    <DataTrigger Binding="{Binding IsLow}" Value="True"><Setter Property="Background" Value="{DynamicResource App.Warning}"/></DataTrigger>
+                                                                    <DataTrigger Binding="{Binding IsOut}" Value="True"><Setter Property="Background" Value="{DynamicResource App.Danger}"/></DataTrigger>
+                                                                </Style.Triggers>
+                                                            </Style>
+                                                        </Border.Style>
+                                                    </Border>
+                                                </Grid>
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTextColumn Header="REORDER AT" Binding="{Binding Product.ReorderLevel, StringFormat='{}{0:0.##}'}" Width="95"/>
+                                <DataGridTextColumn Header="COST" Binding="{Binding Product.CostPrice, Converter={StaticResource Money}}" Width="85"/>
+                                <DataGridTextColumn Header="PRICE" Binding="{Binding Product.RetailPrice, Converter={StaticResource Money}}" Width="85"/>
+                                <DataGridTextColumn Header="VALUE" Binding="{Binding Product.StockValue, Converter={StaticResource Money}}" Width="95"/>
+                                <DataGridTemplateColumn Width="120">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                                <Button Style="{StaticResource Button.Icon}" Content="&#xE9D5;" ToolTip="Adjust stock"
+                                                        Command="{Binding DataContext.AdjustCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
+                                                <Button Style="{StaticResource Button.Icon}" Content="&#xE81C;" ToolTip="Movement history"
+                                                        Command="{Binding DataContext.HistoryCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
+                                                <Button Style="{StaticResource Button.Icon}" Content="&#xE70F;" ToolTip="Edit"
+                                                        Command="{Binding DataContext.EditProductCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
+                                            </StackPanel>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                        <ctl:SkeletonPanel Rows="8" RowHeight="44" Margin="12" Visibility="{Binding HasLoaded, Converter={StaticResource BoolToVis}, ConverterParameter=invert}"/>
+                    </Grid>
+                </Border>
+            </DockPanel>
+
+            <!-- ═══ Reorder ═══ -->
+            <DockPanel Visibility="{Binding Tab, Converter={StaticResource Equals}, ConverterParameter=Reorder}">
+                <Border DockPanel.Dock="Bottom" Style="{StaticResource Card}" Padding="18,12" Margin="0,12,0,0">
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Style="{StaticResource Button.Primary}" Content="Create purchase orders" Command="{Binding CreateOrdersCommand}"
+                                IsEnabled="{Binding CanOrder}"/>
+                        <Button DockPanel.Dock="Right" Style="{StaticResource Button.Ghost}" Content="Select all" Command="{Binding SelectAllSuggestionsCommand}" Margin="0,0,8,0"/>
+                        <TextBlock VerticalAlignment="Center" Foreground="{DynamicResource App.TextMuted}">
+                            <Run Text="Selected order value "/><Run Text="{Binding SelectedSuggestionTotal, Mode=OneWay, Converter={StaticResource Money}}" FontWeight="SemiBold" Foreground="{DynamicResource App.Text}"/>
+                            <Run Text="  ·  one draft order is created per supplier"/>
+                        </TextBlock>
+                    </DockPanel>
+                </Border>
+                <TextBlock DockPanel.Dock="Top" Style="{StaticResource Text.Muted}" TextWrapping="Wrap" Margin="0,0,0,10"
+                           Text="Based on the last 30 days of sales and service usage, supplier lead time and a safety buffer."/>
+                <Border Style="{StaticResource Card.Flat}" Padding="6">
+                    <Grid>
+                        <DataGrid ItemsSource="{Binding Suggestions}" IsReadOnly="False">
+                            <DataGrid.Columns>
+                                <DataGridTemplateColumn Width="44">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <CheckBox IsChecked="{Binding IsSelected, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding HasSupplier}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTextColumn Header="PRODUCT" Binding="{Binding Name}" Width="*" IsReadOnly="True"/>
+                                <DataGridTextColumn Header="SUPPLIER" Binding="{Binding SupplierName}" Width="170" IsReadOnly="True"/>
+                                <DataGridTextColumn Header="ON HAND" Binding="{Binding Suggestion.Product.ContainersOnHand, StringFormat='{}{0:0.#}'}" Width="85" IsReadOnly="True"/>
+                                <DataGridTextColumn Header="USE / DAY" Binding="{Binding Suggestion.AverageDailyUsage, StringFormat='{}{0:0.##}'}" Width="90" IsReadOnly="True"/>
+                                <DataGridTextColumn Header="LASTS" Binding="{Binding DaysLeftText}" Width="85" IsReadOnly="True"/>
+                                <DataGridTemplateColumn Header="ORDER" Width="100">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <TextBox Text="{Binding Containers, Converter={StaticResource DecimalText}, UpdateSourceTrigger=PropertyChanged}" MinHeight="30" Padding="8,2" VerticalAlignment="Center" b:Anim.SelectAllOnFocus="True"/>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTextColumn Header="EST. COST" Binding="{Binding Suggestion.EstimatedCost, Converter={StaticResource Money}}" Width="100" IsReadOnly="True"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                        <TextBlock Style="{StaticResource Text.Muted}" Text="Nothing needs reordering right now. 🎉" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                   Visibility="{Binding Suggestions.Count, Converter={StaticResource HasValueToVis}, ConverterParameter=invert}"/>
+                    </Grid>
+                </Border>
+            </DockPanel>
+
+            <!-- ═══ Stock take ═══ -->
+            <DockPanel Visibility="{Binding Tab, Converter={StaticResource Equals}, ConverterParameter='Stock take'}">
+                <Border DockPanel.Dock="Bottom" Style="{StaticResource Card}" Padding="18,12" Margin="0,12,0,0">
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Style="{StaticResource Button.Primary}" Content="Post count" Command="{Binding PostCountCommand}" IsEnabled="{Binding CanAdjust}"/>
+                        <TextBox DockPanel.Dock="Right" Width="220" Margin="0,0,10,0" Text="{Binding CountReference, UpdateSourceTrigger=PropertyChanged}" b:Field.Hint="Reference"/>
+                        <TextBlock VerticalAlignment="Center" Foreground="{DynamicResource App.TextMuted}">
+                            <Run Text="{Binding CountVarianceLines, Mode=OneWay}" FontWeight="SemiBold" Foreground="{DynamicResource App.Text}"/><Run Text=" lines differ · variance "/>
+                            <Run Text="{Binding CountVarianceValue, Mode=OneWay, Converter={StaticResource Money}}" FontWeight="SemiBold" Foreground="{DynamicResource App.Text}"/>
+                        </TextBlock>
+                    </DockPanel>
+                </Border>
+                <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+                    <TextBox Style="{StaticResource TextBox.Search}" Text="{Binding CountFilter, UpdateSourceTrigger=PropertyChanged}" b:Field.Hint="Filter by shelf, brand or category" Width="320" HorizontalAlignment="Left"/>
+                </DockPanel>
+                <Border Style="{StaticResource Card.Flat}" Padding="6">
+                    <DataGrid ItemsSource="{Binding Counts}" IsReadOnly="False">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="PRODUCT" Binding="{Binding Name}" Width="*" IsReadOnly="True"/>
+                            <DataGridTextColumn Header="CATEGORY" Binding="{Binding Product.Category}" Width="140" IsReadOnly="True"/>
+                            <DataGridTextColumn Header="EXPECTED" Binding="{Binding Expected, StringFormat='{}{0:0.##}'}" Width="95" IsReadOnly="True"/>
+                            <DataGridTemplateColumn Header="COUNTED" Width="110">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <TextBox Text="{Binding Counted, Converter={StaticResource DecimalText}, UpdateSourceTrigger=PropertyChanged}" MinHeight="30" Padding="8,2" VerticalAlignment="Center" b:Anim.SelectAllOnFocus="True"/>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                            <DataGridTemplateColumn Header="VARIANCE" Width="140">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <TextBlock VerticalAlignment="Center">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Foreground" Value="{DynamicResource App.TextFaint}"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding HasVariance}" Value="True"><Setter Property="Foreground" Value="{DynamicResource App.Warning}"/><Setter Property="FontWeight" Value="SemiBold"/></DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                            <Run Text="{Binding Variance, Mode=OneWay, StringFormat='{}{0:+0.##;-0.##;0}'}"/><Run Text="  "/><Run Text="{Binding VarianceValue, Mode=OneWay, Converter={StaticResource Money}}"/>
+                                        </TextBlock>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Border>
+            </DockPanel>
+
+            <!-- ═══ Movements ═══ -->
+            <DockPanel Visibility="{Binding Tab, Converter={StaticResource Equals}, ConverterParameter=Movements}">
+                <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,10">
+                    <ComboBox ItemsSource="{Binding ProductFilter}" SelectedItem="{Binding MovementProduct}" DisplayMemberPath="Name" Width="280"/>
+                    <DatePicker SelectedDate="{Binding MovementFrom}" Width="140" Margin="10,0,0,0"/>
+                    <TextBlock Text="–" VerticalAlignment="Center" Margin="6,0" Foreground="{DynamicResource App.TextMuted}"/>
+                    <DatePicker SelectedDate="{Binding MovementTo}" Width="140"/>
+                </StackPanel>
+                <Border Style="{StaticResource Card.Flat}" Padding="6">
+                    <DataGrid ItemsSource="{Binding Movements}">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="WHEN" Binding="{Binding Date, StringFormat='{}{0:d MMM yyyy h:mm tt}'}" Width="170"/>
+                            <DataGridTextColumn Header="PRODUCT" Binding="{Binding Product.Name}" Width="*"/>
+                            <DataGridTextColumn Header="TYPE" Binding="{Binding Type, Converter={StaticResource Humanize}}" Width="120"/>
+                            <DataGridTextColumn Header="QTY" Binding="{Binding Quantity, StringFormat='{}{0:+0.##;-0.##;0}'}" Width="80"/>
+                            <DataGridTextColumn Header="BALANCE" Binding="{Binding BalanceAfter, StringFormat='{}{0:0.##}'}" Width="90"/>
+                            <DataGridTextColumn Header="VALUE" Binding="{Binding Value, Converter={StaticResource Money}}" Width="90"/>
+                            <DataGridTextColumn Header="REFERENCE" Binding="{Binding Reference}" Width="110"/>
+                            <DataGridTextColumn Header="REASON" Binding="{Binding Reason}" Width="180"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Border>
+            </DockPanel>
+        </Grid>
+    </DockPanel>
+</UserControl>
