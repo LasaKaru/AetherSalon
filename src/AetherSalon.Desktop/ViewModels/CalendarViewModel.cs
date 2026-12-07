@@ -100,6 +100,7 @@ public sealed partial class CalendarViewModel : PageViewModel
             case "new": await NewAppointment(); break;
             case "walkin": await WalkIn(); break;
             case Guid id: await Open(id); break;
+            case Client c: await OpenEditorAsync(null, NextSlot(), c.PreferredStaffId, c); break;
         }
     }
 
@@ -297,10 +298,11 @@ public sealed partial class CalendarViewModel : PageViewModel
     [RelayCommand]
     private async Task Open(Guid id) => await OpenEditorAsync(id, null, null);
 
-    private async Task OpenEditorAsync(Guid? id, DateTime? start, Guid? staffId)
+    private async Task OpenEditorAsync(Guid? id, DateTime? start, Guid? staffId, Client? client = null)
     {
         var editor = Ui.Get<AppointmentEditorViewModel>();
         if (!await editor.InitializeAsync(id, start, staffId)) return;
+        if (client is not null) editor.Client.SetClient(client);
         await Ui.Dialogs.ShowAsync(editor);
         if (editor.CheckoutAppointmentId is { } checkoutId)
         {

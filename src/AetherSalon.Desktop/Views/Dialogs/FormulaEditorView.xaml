@@ -1,0 +1,51 @@
+<UserControl x:Class="AetherSalon.Desktop.Views.Dialogs.FormulaEditorView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:b="clr-namespace:AetherSalon.Desktop.Behaviors">
+    <StackPanel Margin="24,4,24,22">
+        <UniformGrid Columns="2">
+            <TextBox Text="{Binding FormulaTitle, UpdateSourceTrigger=PropertyChanged}" b:Field.Hint="Title (Root touch-up, Gloss…)" Margin="0,0,6,0"/>
+            <DatePicker SelectedDate="{Binding Date}" Margin="6,0,0,0"/>
+        </UniformGrid>
+
+        <TextBlock Style="{StaticResource Text.Label}" Text="MIX" Margin="0,18,0,6"/>
+        <ItemsControl ItemsSource="{Binding Components}">
+            <ItemsControl.ItemTemplate>
+                <DataTemplate>
+                    <Grid Margin="0,0,0,8" b:Anim.SlideInOnLoad="True">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="90"/>
+                            <ColumnDefinition Width="90"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBox Text="{Binding Shade, UpdateSourceTrigger=PropertyChanged}" b:Field.Hint="Shade, e.g. 7.1 or 9V"/>
+                        <TextBox Grid.Column="1" Text="{Binding Amount, Converter={StaticResource DecimalText}}" b:Field.Hint="Amount" b:Anim.SelectAllOnFocus="True" Margin="8,0,0,0"/>
+                        <ComboBox Grid.Column="2" ItemsSource="{Binding DataContext.Units, RelativeSource={RelativeSource AncestorType=UserControl}}" SelectedItem="{Binding Unit}" Margin="8,0,0,0"/>
+                        <Button Grid.Column="3" Style="{StaticResource Button.Icon}" Content="&#xE711;" ToolTip="Remove" Margin="4,0,0,0"
+                                Command="{Binding DataContext.RemoveComponentCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
+                    </Grid>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <Button Style="{StaticResource Button.Ghost}" Content="+ Add shade" Command="{Binding AddComponentCommand}" HorizontalAlignment="Left"/>
+
+        <UniformGrid Columns="2" Margin="0,14,0,0">
+            <StackPanel Margin="0,0,6,0">
+                <TextBlock Style="{StaticResource Text.Caption}" Text="Developer" Margin="0,0,0,4"/>
+                <ComboBox ItemsSource="{Binding Developers}" Text="{Binding Developer}" IsEditable="True"/>
+            </StackPanel>
+            <StackPanel Margin="6,0,0,0">
+                <TextBlock Style="{StaticResource Text.Caption}" Text="Processing (minutes)" Margin="0,0,0,4"/>
+                <TextBox Text="{Binding ProcessingMinutes}" b:Anim.SelectAllOnFocus="True"/>
+            </StackPanel>
+        </UniformGrid>
+        <TextBox Text="{Binding Technique, UpdateSourceTrigger=PropertyChanged}" b:Field.Hint="Technique (balayage, root smudge, foils…)" Margin="0,10,0,8"/>
+        <TextBox Style="{StaticResource TextBox.Multiline}" Text="{Binding Result, UpdateSourceTrigger=PropertyChanged}" b:Field.Hint="Result &amp; what to change next time" MinHeight="56"/>
+
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,22,0,0">
+            <Button Style="{StaticResource Button.Ghost}" Content="Cancel" Command="{Binding CancelCommand}" Margin="0,0,8,0"/>
+            <Button Style="{StaticResource Button.Primary}" Content="Save formula" Command="{Binding SaveCommand}"/>
+        </StackPanel>
+    </StackPanel>
+</UserControl>

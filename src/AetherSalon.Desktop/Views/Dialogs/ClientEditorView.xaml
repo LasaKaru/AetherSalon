@@ -1,0 +1,54 @@
+<UserControl x:Class="AetherSalon.Desktop.Views.Dialogs.ClientEditorView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:b="clr-namespace:AetherSalon.Desktop.Behaviors">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" MaxHeight="640">
+        <StackPanel Margin="24,4,24,22">
+            <TextBlock Style="{StaticResource Text.Label}" Text="NAME &amp; CONTACT"/>
+            <UniformGrid Columns="2" Margin="0,6,0,0">
+                <TextBox Text="{Binding FirstName, UpdateSourceTrigger=PropertyChanged}" b:Field.Hint="First name" b:Field.AutoFocus="True" Margin="0,0,6,8"/>
+                <TextBox Text="{Binding LastName, UpdateSourceTrigger=PropertyChanged}" b:Field.Hint="Last name" Margin="6,0,0,8"/>
+                <TextBox Text="{Binding Phone, UpdateSourceTrigger=PropertyChanged}" b:Field.Hint="Mobile" b:Field.Icon="&#xE717;" Margin="0,0,6,8"/>
+                <TextBox Text="{Binding Email, UpdateSourceTrigger=PropertyChanged}" b:Field.Hint="Email" b:Field.Icon="&#xE715;" Margin="6,0,0,8"/>
+            </UniformGrid>
+            <UniformGrid Columns="3">
+                <StackPanel Margin="0,0,6,0">
+                    <TextBlock Style="{StaticResource Text.Caption}" Text="Birthday" Margin="0,0,0,4"/>
+                    <DatePicker SelectedDate="{Binding Birthday}"/>
+                </StackPanel>
+                <StackPanel Margin="6,0,6,0">
+                    <TextBlock Style="{StaticResource Text.Caption}" Text="Gender" Margin="0,0,0,4"/>
+                    <ComboBox ItemsSource="{Binding Genders}" SelectedItem="{Binding Gender}"/>
+                </StackPanel>
+                <StackPanel Margin="6,0,0,0">
+                    <TextBlock Style="{StaticResource Text.Caption}" Text="Preferred stylist" Margin="0,0,0,4"/>
+                    <ComboBox ItemsSource="{Binding StaffOptions}" SelectedItem="{Binding PreferredStaff}" DisplayMemberPath="FullName"/>
+                </StackPanel>
+            </UniformGrid>
+
+            <TextBlock Style="{StaticResource Text.Label}" Text="CARE" Margin="0,18,0,6"/>
+            <TextBox Text="{Binding Allergies, UpdateSourceTrigger=PropertyChanged}" b:Field.Hint="Allergies &amp; sensitivities (shown as an alert everywhere)" b:Field.Icon="&#xE7BA;" Margin="0,0,0,8"/>
+            <TextBox Style="{StaticResource TextBox.Multiline}" Text="{Binding Preferences, UpdateSourceTrigger=PropertyChanged}" b:Field.Hint="Preferences — coffee order, likes a quiet appointment, curly cut…" MinHeight="56" Margin="0,0,0,8"/>
+            <TextBox Style="{StaticResource TextBox.Multiline}" Text="{Binding Notes, UpdateSourceTrigger=PropertyChanged}" b:Field.Hint="General notes" MinHeight="56" Margin="0,0,0,8"/>
+            <TextBox Text="{Binding Tags, UpdateSourceTrigger=PropertyChanged}" b:Field.Hint="Tags, comma separated (VIP, Curly, Bride 2027)" b:Field.Icon="&#xE8EC;"/>
+
+            <TextBlock Style="{StaticResource Text.Label}" Text="MARKETING" Margin="0,18,0,6"/>
+            <UniformGrid Columns="2">
+                <StackPanel Margin="0,0,6,0">
+                    <TextBlock Style="{StaticResource Text.Caption}" Text="How did they find us?" Margin="0,0,0,4"/>
+                    <ComboBox ItemsSource="{Binding ReferralChoices}" Text="{Binding ReferralSource}" IsEditable="True"/>
+                </StackPanel>
+                <StackPanel Margin="6,0,0,0">
+                    <TextBlock Style="{StaticResource Text.Caption}" Text="Send messages by" Margin="0,0,0,4"/>
+                    <ComboBox ItemsSource="{Binding Channels}" SelectedItem="{Binding Channel}"/>
+                </StackPanel>
+            </UniformGrid>
+            <CheckBox Style="{StaticResource Switch}" Content="Happy to receive offers and rebooking reminders" IsChecked="{Binding MarketingOptIn}" Margin="0,12,0,0"/>
+
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,22,0,0">
+                <Button Style="{StaticResource Button.Ghost}" Content="Cancel" Command="{Binding CancelCommand}" Margin="0,0,8,0"/>
+                <Button Style="{StaticResource Button.Primary}" Content="Save client" Command="{Binding SaveCommand}" IsDefault="True"/>
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

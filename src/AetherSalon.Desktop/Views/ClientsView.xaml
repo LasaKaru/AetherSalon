@@ -1,0 +1,460 @@
+<UserControl x:Class="AetherSalon.Desktop.Views.ClientsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:b="clr-namespace:AetherSalon.Desktop.Behaviors"
+             xmlns:ctl="clr-namespace:AetherSalon.Desktop.Controls">
+    <UserControl.Resources>
+        <Style x:Key="Stat" TargetType="Border" BasedOn="{StaticResource Panel.Soft}">
+            <Setter Property="Margin" Value="0,0,10,0"/>
+            <Setter Property="Padding" Value="14,10"/>
+        </Style>
+        <Style x:Key="StatValue" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="18"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="{DynamicResource App.Text}"/>
+            <Setter Property="Margin" Value="0,2,0,0"/>
+        </Style>
+        <Style x:Key="Section" TargetType="Border" BasedOn="{StaticResource Card.Flat}">
+            <Setter Property="Padding" Value="18,16"/>
+            <Setter Property="Margin" Value="0,0,0,14"/>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid Margin="28,4,24,20">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="340"/>
+            <ColumnDefinition Width="20"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- ═══════════ List ═══════════ -->
+        <DockPanel>
+            <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+                <Button DockPanel.Dock="Right" Style="{StaticResource Button.Primary}" Command="{Binding NewClientCommand}" Margin="8,0,0,0"
+                        Visibility="{Binding CanCreate, Converter={StaticResource BoolToVis}}" ToolTip="New client">
+                    <TextBlock Style="{StaticResource Icon}" Text="&#xE8FA;" FontSize="14" Foreground="{DynamicResource Brand.OnBrand}"/>
+                </Button>
+                <TextBox Style="{StaticResource TextBox.Search}" Text="{Binding Query, UpdateSourceTrigger=PropertyChanged}" b:Field.Hint="Name, phone, email or tag" b:Field.AutoFocus="True"/>
+            </DockPanel>
+            <ListBox DockPanel.Dock="Top" Style="{StaticResource ChipList}" ItemsSource="{Binding Segments}" SelectedItem="{Binding Segment}" Margin="0,0,0,8"/>
+            <Grid>
+                <ListBox ItemsSource="{Binding Results}" SelectedItem="{Binding Selected}" VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.ScrollUnit="Pixel">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <DockPanel>
+                                <Border DockPanel.Dock="Left" Style="{StaticResource Avatar}" Margin="0,0,12,0">
+                                    <TextBlock Text="{Binding Client.Initials}" Foreground="White" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <Border DockPanel.Dock="Right" Style="{StaticResource Pill}" Padding="8,2" VerticalAlignment="Top">
+                                    <TextBlock Text="{Binding Segment}" FontSize="11" Foreground="{DynamicResource Brand}" FontWeight="SemiBold"/>
+                                </Border>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding Client.FullName}" FontWeight="SemiBold" Foreground="{DynamicResource App.Text}" TextTrimming="CharacterEllipsis"/>
+                                    <TextBlock Text="{Binding Client.Phone}" FontSize="12" Foreground="{DynamicResource App.TextMuted}"/>
+                                    <TextBlock Text="{Binding LastVisitText}" FontSize="11.5" Foreground="{DynamicResource App.TextFaint}"/>
+                                </StackPanel>
+                            </DockPanel>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+                <ctl:SkeletonPanel Rows="7" RowHeight="56" Visibility="{Binding HasLoaded, Converter={StaticResource BoolToVis}, ConverterParameter=invert}"/>
+                <TextBlock Style="{StaticResource Text.Muted}" Text="No clients match." HorizontalAlignment="Center" Margin="0,40,0,0" VerticalAlignment="Top"
+                           Visibility="{Binding ShowEmpty, Converter={StaticResource BoolToVis}}"/>
+            </Grid>
+        </DockPanel>
+
+        <!-- ═══════════ Profile ═══════════ -->
+        <Grid Grid.Column="2">
+            <Border Style="{StaticResource Card.Flat}" Visibility="{Binding HasProfile, Converter={StaticResource BoolToVis}, ConverterParameter=invert}">
+                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <TextBlock Style="{StaticResource Icon}" Text="&#xE77B;" FontSize="44" Foreground="{DynamicResource App.TextFaint}" HorizontalAlignment="Center"/>
+                    <TextBlock Style="{StaticResource Text.Muted}" Text="Pick a client to see their profile" Margin="0,12,0,0"/>
+                </StackPanel>
+            </Border>
+
+            <DockPanel Visibility="{Binding HasProfile, Converter={StaticResource BoolToVis}}">
+                <!-- Header -->
+                <Border DockPanel.Dock="Top" Style="{StaticResource Card}" Padding="20,18" Margin="0,0,0,14" b:Anim.FadeInOnLoad="True">
+                    <StackPanel>
+                        <DockPanel>
+                            <Border DockPanel.Dock="Left" Style="{StaticResource Avatar}" Width="64" Height="64" CornerRadius="32" Margin="0,0,16,0">
+                                <TextBlock Text="{Binding Client.Initials}" Foreground="White" FontSize="22" FontWeight="SemiBold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top">
+                                <Button Style="{StaticResource Button.Primary}" Command="{Binding BookCommand}" Margin="0,0,8,0">
+                                    <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Icon}" Text="&#xE787;" FontSize="13" Margin="0,0,8,0" Foreground="{DynamicResource Brand.OnBrand}"/><TextBlock Text="Book"/></StackPanel>
+                                </Button>
+                                <Button Style="{StaticResource Button.Secondary}" Command="{Binding SellCommand}" Margin="0,0,8,0">
+                                    <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Icon}" Text="&#xE7BF;" FontSize="13" Margin="0,0,8,0"/><TextBlock Text="Sell"/></StackPanel>
+                                </Button>
+                                <Button Style="{StaticResource Button.Icon}" Content="&#xE70F;" Command="{Binding EditClientCommand}" ToolTip="Edit details"
+                                        Visibility="{Binding CanEdit, Converter={StaticResource BoolToVis}}"/>
+                                <Button Style="{StaticResource Button.Icon}" Content="&#xE7B8;" Command="{Binding DeleteClientCommand}" ToolTip="Archive client"
+                                        Visibility="{Binding CanDelete, Converter={StaticResource BoolToVis}}"/>
+                            </StackPanel>
+                            <StackPanel VerticalAlignment="Center">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Style="{StaticResource Text.H2}" Text="{Binding Client.FullName}"/>
+                                    <Border Style="{StaticResource Pill}" Margin="12,0,0,0">
+                                        <TextBlock Text="{Binding Profile.Segment}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource Brand}"/>
+                                    </Border>
+                                </StackPanel>
+                                <TextBlock Foreground="{DynamicResource App.TextMuted}" Margin="0,4,0,0">
+                                    <Run Text="&#xE717;" FontFamily="{DynamicResource Font.Icons}"/><Run Text="{Binding Client.Phone, Mode=OneWay}"/><Run Text="    "/>
+                                    <Run Text="&#xE715;" FontFamily="{DynamicResource Font.Icons}"/><Run Text="{Binding Client.Email, Mode=OneWay}"/><Run Text="    "/>
+                                    <Run Text="&#xED55;" FontFamily="{DynamicResource Font.Icons}"/><Run Text="{Binding Client.Birthday, Mode=OneWay, StringFormat='{}{0:d MMM}', TargetNullValue='—'}"/>
+                                </TextBlock>
+                                <ItemsControl ItemsSource="{Binding TagList}" Margin="0,8,0,0">
+                                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border Style="{StaticResource Pill}" Background="{DynamicResource App.SurfaceAlt}" Margin="0,0,6,0" Padding="9,2">
+                                                <TextBlock Text="{Binding}" FontSize="11.5" Foreground="{DynamicResource App.TextMuted}"/>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </DockPanel>
+
+                        <Border Background="{DynamicResource App.DangerSoft}" CornerRadius="10" Padding="12,8" Margin="0,14,0,0"
+                                Visibility="{Binding HasAlerts, Converter={StaticResource BoolToVis}}">
+                            <DockPanel>
+                                <TextBlock Style="{StaticResource Icon}" Text="&#xE7BA;" Foreground="{DynamicResource App.Danger}" Margin="0,0,10,0" VerticalAlignment="Top"/>
+                                <TextBlock Text="{Binding ProfileAlerts}" Foreground="{DynamicResource App.Danger}" TextWrapping="Wrap" FontWeight="SemiBold"/>
+                            </DockPanel>
+                        </Border>
+
+                        <UniformGrid Columns="6" Margin="0,14,-10,0">
+                            <Border Style="{StaticResource Stat}">
+                                <StackPanel><TextBlock Style="{StaticResource Text.Caption}" Text="Visits"/><TextBlock Style="{StaticResource StatValue}" Text="{Binding Client.VisitCount}"/></StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource Stat}">
+                                <StackPanel><TextBlock Style="{StaticResource Text.Caption}" Text="Lifetime spend"/><TextBlock Style="{StaticResource StatValue}" Text="{Binding Client.LifetimeSpend, Converter={StaticResource Money}}"/></StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource Stat}">
+                                <StackPanel><TextBlock Style="{StaticResource Text.Caption}" Text="Average ticket"/><TextBlock Style="{StaticResource StatValue}" Text="{Binding Profile.AverageTicket, Converter={StaticResource Money}}"/></StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource Stat}">
+                                <StackPanel><TextBlock Style="{StaticResource Text.Caption}" Text="Comes in"/><TextBlock Style="{StaticResource StatValue}" Text="{Binding AverageGapText}"/></StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource Stat}">
+                                <StackPanel><TextBlock Style="{StaticResource Text.Caption}" Text="Loyalty points"/><TextBlock Style="{StaticResource StatValue}" Text="{Binding Client.LoyaltyPoints}"/></StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource Stat}">
+                                <StackPanel><TextBlock Style="{StaticResource Text.Caption}" Text="No-shows"/><TextBlock Style="{StaticResource StatValue}" Text="{Binding Client.NoShowCount}"/></StackPanel>
+                            </Border>
+                        </UniformGrid>
+                    </StackPanel>
+                </Border>
+
+                <ListBox DockPanel.Dock="Top" Style="{StaticResource ChipList}" ItemsSource="{Binding Tabs}" SelectedItem="{Binding Tab}" Margin="0,0,0,10"/>
+
+                <Grid>
+                    <!-- Overview -->
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" Visibility="{Binding Tab, Converter={StaticResource Equals}, ConverterParameter=Overview}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="14"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <Border Style="{StaticResource Section}">
+                                    <StackPanel>
+                                        <TextBlock Style="{StaticResource Text.H3}" Text="Preferences" Margin="0,0,0,10"/>
+                                        <TextBlock Style="{StaticResource Text.Label}" Text="PREFERRED STYLIST"/>
+                                        <TextBlock Text="{Binding Client.PreferredStaff.FullName, FallbackValue='No preference', TargetNullValue='No preference'}" Foreground="{DynamicResource App.Text}" Margin="0,2,0,10"/>
+                                        <TextBlock Style="{StaticResource Text.Label}" Text="LIKES"/>
+                                        <TextBlock Text="{Binding Client.Preferences, TargetNullValue='—'}" Foreground="{DynamicResource App.Text}" TextWrapping="Wrap" Margin="0,2,0,10"/>
+                                        <TextBlock Style="{StaticResource Text.Label}" Text="FAVOURITE SERVICES"/>
+                                        <TextBlock Text="{Binding FavouritesText}" Foreground="{DynamicResource App.Text}" TextWrapping="Wrap" Margin="0,2,0,10"/>
+                                        <TextBlock Style="{StaticResource Text.Label}" Text="NOTES"/>
+                                        <TextBlock Text="{Binding Client.Notes}" Foreground="{DynamicResource App.Text}" TextWrapping="Wrap" Margin="0,2,0,10"/>
+                                        <TextBlock Style="{StaticResource Text.Label}" Text="CONTACT BY"/>
+                                        <TextBlock Foreground="{DynamicResource App.Text}" Margin="0,2,0,0">
+                                            <Run Text="{Binding Client.PreferredChannel, Mode=OneWay}"/><Run Text=" · marketing "/><Run Text="{Binding Client.MarketingOptIn, Mode=OneWay}"/>
+                                        </TextBlock>
+                                    </StackPanel>
+                                </Border>
+                                <Border Style="{StaticResource Section}">
+                                    <StackPanel>
+                                        <DockPanel Margin="0,0,0,8">
+                                            <Button DockPanel.Dock="Right" Style="{StaticResource Button.Ghost}" Content="Link" Command="{Binding LinkHouseholdCommand}"/>
+                                            <TextBlock Style="{StaticResource Text.H3}" Text="Household"/>
+                                        </DockPanel>
+                                        <TextBlock Text="{Binding HouseholdText}" Foreground="{DynamicResource App.TextMuted}" TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <Border Style="{StaticResource Section}">
+                                    <StackPanel>
+                                        <TextBlock Style="{StaticResource Text.H3}" Text="Coming up" Margin="0,0,0,10"/>
+                                        <ItemsControl ItemsSource="{Binding Profile.Upcoming}">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <Button Style="{StaticResource Button.Ghost}" HorizontalContentAlignment="Stretch" Padding="6,4" Margin="0,0,0,4"
+                                                            Command="{Binding DataContext.OpenAppointmentCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}">
+                                                        <DockPanel>
+                                                            <Border DockPanel.Dock="Left" Width="4" CornerRadius="2" Margin="0,0,10,0" Background="{Binding Status, Converter={StaticResource StatusBrush}}"/>
+                                                            <StackPanel>
+                                                                <TextBlock Text="{Binding Start, StringFormat='{}{0:ddd d MMM · h:mm tt}'}" FontWeight="SemiBold" Foreground="{DynamicResource App.Text}"/>
+                                                                <TextBlock Text="{Binding Status, Converter={StaticResource Humanize}}" FontSize="12" Foreground="{DynamicResource App.TextMuted}"/>
+                                                            </StackPanel>
+                                                        </DockPanel>
+                                                    </Button>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                        <TextBlock Style="{StaticResource Text.Muted}" Text="Nothing booked."
+                                                   Visibility="{Binding Profile.Upcoming.Count, Converter={StaticResource HasValueToVis}, ConverterParameter=invert}"/>
+                                    </StackPanel>
+                                </Border>
+                                <Border Style="{StaticResource Section}">
+                                    <StackPanel>
+                                        <TextBlock Style="{StaticResource Text.H3}" Text="Membership" Margin="0,0,0,8"/>
+                                        <TextBlock Text="{Binding MembershipText}" Foreground="{DynamicResource App.Text}" TextWrapping="Wrap"/>
+                                        <TextBlock Style="{StaticResource Text.Caption}" Margin="0,8,0,0">
+                                            <Run Text="Client since "/><Run Text="{Binding Client.FirstVisit, Mode=OneWay, StringFormat='{}{0:MMM yyyy}', TargetNullValue='—'}"/>
+                                            <Run Text=" · found us via "/><Run Text="{Binding Client.ReferralSource, Mode=OneWay}"/>
+                                        </TextBlock>
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                        </Grid>
+                    </ScrollViewer>
+
+                    <!-- History -->
+                    <Border Style="{StaticResource Card.Flat}" Padding="6" Visibility="{Binding Tab, Converter={StaticResource Equals}, ConverterParameter=History}">
+                        <DataGrid x:Name="HistoryGrid" ItemsSource="{Binding Profile.History}" MouseDoubleClick="History_DoubleClick">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="DATE" Binding="{Binding Date, StringFormat='{}{0:d MMM yyyy}'}" Width="120"/>
+                                <DataGridTextColumn Header="SERVICES" Binding="{Binding Services}" Width="*"/>
+                                <DataGridTextColumn Header="WITH" Binding="{Binding Staff}" Width="140"/>
+                                <DataGridTextColumn Header="TICKET" Binding="{Binding TicketNumber}" Width="100"/>
+                                <DataGridTextColumn Header="STATUS" Binding="{Binding Status, Converter={StaticResource Humanize}}" Width="110"/>
+                                <DataGridTextColumn Header="TOTAL" Binding="{Binding Total, Converter={StaticResource Money}}" Width="100"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </Border>
+
+                    <!-- Colour formulas -->
+                    <DockPanel Visibility="{Binding Tab, Converter={StaticResource Equals}, ConverterParameter=Colour}">
+                        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10" LastChildFill="False">
+                            <TextBlock Style="{StaticResource Text.Muted}" Text="Technical cards — the exact recipe from every colour visit." VerticalAlignment="Center"/>
+                            <Button DockPanel.Dock="Right" Style="{StaticResource Button.Primary}" Content="New formula" Command="{Binding AddFormulaCommand}"/>
+                        </DockPanel>
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                            <StackPanel>
+                                <ItemsControl ItemsSource="{Binding Profile.Formulas}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border Style="{StaticResource Section}" b:Anim.SlideInOnLoad="True">
+                                                <DockPanel>
+                                                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top">
+                                                        <Button Style="{StaticResource Button.Ghost}" Content="Use again" ToolTip="Start a new formula from this one"
+                                                                Command="{Binding DataContext.CopyFormulaCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
+                                                        <Button Style="{StaticResource Button.Icon}" Content="&#xE70F;" ToolTip="Edit"
+                                                                Command="{Binding DataContext.EditFormulaCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
+                                                    </StackPanel>
+                                                    <StackPanel>
+                                                        <TextBlock>
+                                                            <Run Text="{Binding Title, Mode=OneWay}" FontWeight="SemiBold" FontSize="15" Foreground="{DynamicResource App.Text}"/>
+                                                            <Run Text="{Binding Date, Mode=OneWay, StringFormat='  ·  {0:d MMM yyyy}'}" Foreground="{DynamicResource App.TextMuted}"/>
+                                                            <Run Text="{Binding StaffName, Mode=OneWay, StringFormat='  ·  {0}'}" Foreground="{DynamicResource App.TextMuted}"/>
+                                                        </TextBlock>
+                                                        <TextBlock Text="{Binding Summary}" FontFamily="Consolas" FontSize="14" Foreground="{DynamicResource Brand}" Margin="0,8,0,4" TextWrapping="Wrap"/>
+                                                        <TextBlock Foreground="{DynamicResource App.TextMuted}" FontSize="12.5" TextWrapping="Wrap">
+                                                            <Run Text="Developer "/><Run Text="{Binding Developer, Mode=OneWay}"/><Run Text=" · "/>
+                                                            <Run Text="{Binding ProcessingMinutes, Mode=OneWay}"/><Run Text=" min · "/><Run Text="{Binding Technique, Mode=OneWay}"/>
+                                                        </TextBlock>
+                                                        <TextBlock Text="{Binding Result, StringFormat='Result: {0}'}" Foreground="{DynamicResource App.Text}" FontSize="12.5" TextWrapping="Wrap" Margin="0,4,0,0"
+                                                                   Visibility="{Binding Result, Converter={StaticResource HasValueToVis}}"/>
+                                                    </StackPanel>
+                                                </DockPanel>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <TextBlock Style="{StaticResource Text.Muted}" Text="No formulas recorded yet." Margin="0,20,0,0" HorizontalAlignment="Center"
+                                           Visibility="{Binding Profile.Formulas.Count, Converter={StaticResource HasValueToVis}, ConverterParameter=invert}"/>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </DockPanel>
+
+                    <!-- Photos -->
+                    <DockPanel Visibility="{Binding Tab, Converter={StaticResource Equals}, ConverterParameter=Photos}">
+                        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,10">
+                            <Button Style="{StaticResource Button.Secondary}" Content="Add before / after" Command="{Binding AddPhotoCommand}" CommandParameter="Before" Margin="0,0,8,0"
+                                    ToolTip="Pick two photos: the first becomes Before, the second its paired After"/>
+                            <Button Style="{StaticResource Button.Secondary}" Content="Add result" Command="{Binding AddPhotoCommand}" CommandParameter="After" Margin="0,0,8,0"/>
+                            <Button Style="{StaticResource Button.Secondary}" Content="Add inspiration" Command="{Binding AddPhotoCommand}" CommandParameter="Inspiration" Margin="0,0,8,0"/>
+                            <Button Style="{StaticResource Button.Ghost}" Content="Set profile photo" Command="{Binding AddPhotoCommand}" CommandParameter="Profile"/>
+                        </StackPanel>
+                        <Grid>
+                            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                <ItemsControl ItemsSource="{Binding Photos}">
+                                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border Style="{StaticResource Card.Flat}" Width="220" Margin="0,0,12,12" Padding="8" b:Anim.FadeInOnLoad="True">
+                                                <StackPanel>
+                                                    <Grid Height="200">
+                                                        <Border CornerRadius="10" Background="{DynamicResource App.SurfaceAlt}"/>
+                                                        <TextBlock Style="{StaticResource Icon}" Text="&#xE91B;" FontSize="30" Foreground="{DynamicResource App.TextFaint}" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                                   Visibility="{Binding IsMissing, Converter={StaticResource BoolToVis}}"/>
+                                                        <Button Style="{StaticResource Button.Ghost}" Padding="0" Cursor="Hand" Command="{Binding DataContext.ViewPhotoCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}">
+                                                            <Image Source="{Binding Image}" Stretch="UniformToFill" Height="200" Width="204"/>
+                                                        </Button>
+                                                        <Border Style="{StaticResource Pill}" Margin="8" VerticalAlignment="Top" Background="{DynamicResource App.Surface}">
+                                                            <TextBlock Text="{Binding KindText}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource App.Text}"/>
+                                                        </Border>
+                                                        <Button Style="{StaticResource Button.Icon}" Content="&#xE74D;" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="4" ToolTip="Remove"
+                                                                Command="{Binding DataContext.DeletePhotoCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
+                                                    </Grid>
+                                                    <TextBlock Text="{Binding Photo.Caption}" FontSize="12.5" Foreground="{DynamicResource App.Text}" TextTrimming="CharacterEllipsis" Margin="2,8,0,0"/>
+                                                    <TextBlock Text="{Binding Photo.TakenOn, StringFormat='{}{0:d MMM yyyy}'}" FontSize="11.5" Foreground="{DynamicResource App.TextMuted}" Margin="2,0,0,0"/>
+                                                </StackPanel>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
+                            <TextBlock Style="{StaticResource Text.Muted}" Text="No photos yet — add before/after shots to build their style story." HorizontalAlignment="Center" Margin="0,30,0,0"
+                                       Visibility="{Binding Photos.Count, Converter={StaticResource HasValueToVis}, ConverterParameter=invert}"/>
+                        </Grid>
+                    </DockPanel>
+
+                    <!-- Notes -->
+                    <DockPanel Visibility="{Binding Tab, Converter={StaticResource Equals}, ConverterParameter=Notes}">
+                        <Border DockPanel.Dock="Top" Style="{StaticResource Section}">
+                            <DockPanel>
+                                <StackPanel DockPanel.Dock="Right" Margin="12,0,0,0" VerticalAlignment="Bottom">
+                                    <CheckBox Content="Pin as alert" IsChecked="{Binding NewNoteIsAlert}" Margin="0,0,0,8"/>
+                                    <Button Style="{StaticResource Button.Primary}" Content="Add note" Command="{Binding AddNoteCommand}"/>
+                                </StackPanel>
+                                <TextBox Style="{StaticResource TextBox.Multiline}" Text="{Binding NewNote, UpdateSourceTrigger=PropertyChanged}" MinHeight="70" b:Field.Hint="What should the team know next time?"/>
+                            </DockPanel>
+                        </Border>
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                            <ItemsControl ItemsSource="{Binding Profile.Notes}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Style="{StaticResource Panel.Soft}" Margin="0,0,0,8" b:Anim.SlideInOnLoad="True">
+                                            <DockPanel>
+                                                <TextBlock DockPanel.Dock="Left" Style="{StaticResource Icon}" Text="&#xE7BA;" Foreground="{DynamicResource App.Danger}" Margin="0,2,10,0" VerticalAlignment="Top"
+                                                           Visibility="{Binding IsAlert, Converter={StaticResource BoolToVis}}"/>
+                                                <StackPanel>
+                                                    <TextBlock Text="{Binding Text}" TextWrapping="Wrap" Foreground="{DynamicResource App.Text}"/>
+                                                    <TextBlock FontSize="11.5" Foreground="{DynamicResource App.TextMuted}" Margin="0,4,0,0">
+                                                        <Run Text="{Binding StaffName, Mode=OneWay}"/><Run Text=" · "/><Run Text="{Binding Date, Mode=OneWay, StringFormat='{}{0:d MMM yyyy h:mm tt}'}"/>
+                                                    </TextBlock>
+                                                </StackPanel>
+                                            </DockPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </DockPanel>
+
+                    <!-- Wallet -->
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" Visibility="{Binding Tab, Converter={StaticResource Equals}, ConverterParameter=Wallet}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="14"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <Border Style="{StaticResource Section}">
+                                    <StackPanel>
+                                        <TextBlock Style="{StaticResource Text.H3}" Text="Packages" Margin="0,0,0,10"/>
+                                        <ItemsControl ItemsSource="{Binding Profile.Packages}">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <Border Style="{StaticResource Panel.Soft}" Margin="0,0,0,8">
+                                                        <StackPanel>
+                                                            <DockPanel>
+                                                                <TextBlock DockPanel.Dock="Right" Text="{Binding ExpiresOn, StringFormat='expires {0:d MMM yyyy}'}" FontSize="12" Foreground="{DynamicResource App.TextMuted}"/>
+                                                                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" Foreground="{DynamicResource App.Text}"/>
+                                                            </DockPanel>
+                                                            <ItemsControl ItemsSource="{Binding Items}" Margin="0,6,0,0">
+                                                                <ItemsControl.ItemTemplate>
+                                                                    <DataTemplate>
+                                                                        <DockPanel Margin="0,2">
+                                                                            <TextBlock DockPanel.Dock="Right" Foreground="{DynamicResource Brand}" FontWeight="SemiBold">
+                                                                                <Run Text="{Binding Remaining, Mode=OneWay}"/><Run Text=" of "/><Run Text="{Binding QuantityTotal, Mode=OneWay}"/><Run Text=" left"/>
+                                                                            </TextBlock>
+                                                                            <TextBlock Text="{Binding ServiceName}" Foreground="{DynamicResource App.TextMuted}"/>
+                                                                        </DockPanel>
+                                                                    </DataTemplate>
+                                                                </ItemsControl.ItemTemplate>
+                                                            </ItemsControl>
+                                                        </StackPanel>
+                                                    </Border>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                        <TextBlock Style="{StaticResource Text.Muted}" Text="No packages."
+                                                   Visibility="{Binding Profile.Packages.Count, Converter={StaticResource HasValueToVis}, ConverterParameter=invert}"/>
+                                    </StackPanel>
+                                </Border>
+                                <Border Style="{StaticResource Section}">
+                                    <StackPanel>
+                                        <TextBlock Style="{StaticResource Text.H3}" Text="Gift cards bought" Margin="0,0,0,10"/>
+                                        <ItemsControl ItemsSource="{Binding Profile.GiftCards}">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <DockPanel Margin="0,3">
+                                                        <TextBlock DockPanel.Dock="Right" Text="{Binding Balance, Converter={StaticResource Money}}" FontWeight="SemiBold" Foreground="{DynamicResource App.Text}"/>
+                                                        <TextBlock Foreground="{DynamicResource App.TextMuted}">
+                                                            <Run Text="{Binding Code, Mode=OneWay}" FontFamily="Consolas"/><Run Text=" · "/><Run Text="{Binding RecipientName, Mode=OneWay}"/>
+                                                        </TextBlock>
+                                                    </DockPanel>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                        <TextBlock Style="{StaticResource Text.Muted}" Text="None."
+                                                   Visibility="{Binding Profile.GiftCards.Count, Converter={StaticResource HasValueToVis}, ConverterParameter=invert}"/>
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                            <Border Grid.Column="2" Style="{StaticResource Section}" VerticalAlignment="Top">
+                                <StackPanel>
+                                    <DockPanel Margin="0,0,0,10">
+                                        <Button DockPanel.Dock="Right" Style="{StaticResource Button.Ghost}" Content="Adjust" Command="{Binding AdjustPointsCommand}"
+                                                Visibility="{Binding CanAdjustLoyalty, Converter={StaticResource BoolToVis}}"/>
+                                        <TextBlock Style="{StaticResource Text.H3}">
+                                            <Run Text="Loyalty · "/><Run Text="{Binding Client.LoyaltyPoints, Mode=OneWay}" Foreground="{DynamicResource Brand}"/><Run Text=" pts"/>
+                                        </TextBlock>
+                                    </DockPanel>
+                                    <ItemsControl ItemsSource="{Binding Profile.Loyalty}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <DockPanel Margin="0,4">
+                                                    <TextBlock DockPanel.Dock="Right" Text="{Binding Points, StringFormat='{}{0:+#;-#;0}'}" FontWeight="SemiBold" Foreground="{DynamicResource App.Text}"/>
+                                                    <StackPanel>
+                                                        <TextBlock Text="{Binding Type, Converter={StaticResource Humanize}}" Foreground="{DynamicResource App.Text}"/>
+                                                        <TextBlock FontSize="11.5" Foreground="{DynamicResource App.TextMuted}">
+                                                            <Run Text="{Binding Date, Mode=OneWay, StringFormat='{}{0:d MMM yyyy}'}"/><Run Text=" "/><Run Text="{Binding Note, Mode=OneWay}"/>
+                                                        </TextBlock>
+                                                    </StackPanel>
+                                                </DockPanel>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+                    </ScrollViewer>
+
+                    <Border Background="{DynamicResource App.Background}" Visibility="{Binding IsLoadingProfile, Converter={StaticResource BoolToVis}}" Opacity="0.7">
+                        <ctl:SkeletonPanel Rows="5" RowHeight="60" Margin="10"/>
+                    </Border>
+                </Grid>
+            </DockPanel>
+        </Grid>
+    </Grid>
+</UserControl>
