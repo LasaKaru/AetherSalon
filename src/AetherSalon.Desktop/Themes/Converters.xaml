@@ -15,4 +15,5 @@
     <c:InitialsConverter x:Key="Initials"/>
     <c:FriendlyDateConverter x:Key="FriendlyDate"/>
     <c:SameTextToVisibilityConverter x:Key="SameText"/>
+    <c:StarConverter x:Key="Star"/>
 </ResourceDictionary>

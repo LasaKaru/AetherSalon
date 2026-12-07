@@ -203,3 +203,13 @@ public sealed class SameTextToVisibilityConverter : IMultiValueConverter
 
     public object[] ConvertBack(object value, Type[] targetTypes, object? parameter, CultureInfo culture) => throw new NotSupportedException();
 }
+
+/// <summary>Number → star GridLength, for proportional bars (service timelines, stock levels).</summary>
+public sealed class StarConverter : ConverterBase
+{
+    public override object Convert(object? value, Type t, object? p, CultureInfo c)
+    {
+        var d = value switch { double x => x, int i => i, decimal m => (double)m, _ => 0 };
+        return new GridLength(Math.Max(0, d), GridUnitType.Star);
+    }
+}

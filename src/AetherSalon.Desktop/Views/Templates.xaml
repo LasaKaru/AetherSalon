@@ -15,6 +15,8 @@
     <DataTemplate DataType="{x:Type vm:StaffViewModel}"><v:StaffView/></DataTemplate>
     <DataTemplate DataType="{x:Type vm:StaffEditorViewModel}"><d:StaffEditorView/></DataTemplate>
     <DataTemplate DataType="{x:Type vm:CommissionPlanEditorViewModel}"><d:CommissionPlanEditorView/></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:ServicesViewModel}"><v:ServicesView/></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:ServiceEditorViewModel}"><d:ServiceEditorView/></DataTemplate>
 
     <DataTemplate DataType="{x:Type vm:AppointmentEditorViewModel}"><d:AppointmentEditorView/></DataTemplate>
     <DataTemplate DataType="{x:Type vm:WalkInViewModel}"><d:WalkInView/></DataTemplate>
