@@ -142,6 +142,7 @@ public sealed partial class ShellViewModel : ObservableObject, INavigator
             _pages[pageType] = page;
         }
         foreach (var n in NavItems) n.IsActive = n == item;
+        if (CurrentPage is not null && CurrentPage != page) CurrentPage.OnNavigatedFrom();
         CurrentPage = page;
         await page.OnNavigatedToAsync(parameter);
     }
@@ -156,6 +157,7 @@ public sealed partial class ShellViewModel : ObservableObject, INavigator
         _auth.Logout();
         _idleTimer.Stop();
         IsLocked = true;
+        CurrentPage?.OnNavigatedFrom();
         CurrentPage = null;
         _pages.Clear();
         _ = Login.LoadAsync();

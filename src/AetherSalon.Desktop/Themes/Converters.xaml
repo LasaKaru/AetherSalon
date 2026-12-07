@@ -16,4 +16,5 @@
     <c:FriendlyDateConverter x:Key="FriendlyDate"/>
     <c:SameTextToVisibilityConverter x:Key="SameText"/>
     <c:StarConverter x:Key="Star"/>
+    <c:PathToImageConverter x:Key="PathToImage"/>
 </ResourceDictionary>

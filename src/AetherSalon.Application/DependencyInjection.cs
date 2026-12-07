@@ -30,6 +30,7 @@ public static class DependencyInjection
         services.AddTransient<DashboardService>();
         services.AddTransient<NotificationService>();
         services.AddTransient<ReportService>();
+        services.AddTransient<AdminService>();
 
         services.AddSingleton<IReportDataSource, SalesDataSource>();
         services.AddSingleton<IReportDataSource, PaymentsDataSource>();

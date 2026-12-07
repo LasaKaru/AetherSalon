@@ -19,6 +19,7 @@ public static class DependencyInjection
         services.AddSingleton(AppDbContextFactory.BuildOptions(dbOptions));
         services.AddSingleton<AppDbContextFactory>();
         services.AddSingleton<IAppDbContextFactory>(sp => sp.GetRequiredService<AppDbContextFactory>());
+        services.AddSingleton<DatabaseMaintenance>();
 
         services.AddSingleton<IFileStorage>(_ => new LocalFileStorage(config["Media:Root"]));
 

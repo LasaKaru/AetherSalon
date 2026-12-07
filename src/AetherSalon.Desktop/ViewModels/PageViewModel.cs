@@ -25,6 +25,9 @@ public abstract partial class PageViewModel : ObservableObject
 
     protected virtual Task LoadAsync() => Task.CompletedTask;
 
+    /// <summary>Called when the user leaves the page (navigates elsewhere or locks the till).</summary>
+    public virtual void OnNavigatedFrom() { }
+
     /// <summary>Runs work with a busy indicator and turns business-rule failures into friendly toasts.</summary>
     protected async Task<bool> RunAsync(Func<Task> work, string? success = null)
     {

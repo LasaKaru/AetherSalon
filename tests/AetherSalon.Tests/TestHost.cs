@@ -79,6 +79,7 @@ public sealed class TestHost : IAsyncDisposable
     public DashboardService Dashboard() => new(Factory, Clock);
     public WaitlistService Waitlist() => new(Factory, Session, Clock, Appointments(), Notifications());
     public MarketingService Marketing() => new(Factory, Session, Audit, Clock);
+    public AdminService Admin() => new(Factory, Session, Audit, Settings);
 
     public ReportService Reports() => new(Factory, Session, Clock, new IReportDataSource[]
     {

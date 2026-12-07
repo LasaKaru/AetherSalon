@@ -213,3 +213,27 @@ public sealed class StarConverter : ConverterBase
         return new GridLength(Math.Max(0, d), GridUnitType.Star);
     }
 }
+
+/// <summary>File path → image, loaded fully into memory so the file is never locked. Empty/missing → null.</summary>
+public sealed class PathToImageConverter : ConverterBase
+{
+    public override object? Convert(object? value, Type t, object? p, CultureInfo c)
+    {
+        if (value is not string path || string.IsNullOrWhiteSpace(path) || !System.IO.File.Exists(path)) return null;
+        try
+        {
+            var img = new System.Windows.Media.Imaging.BitmapImage();
+            img.BeginInit();
+            img.CacheOption = System.Windows.Media.Imaging.BitmapCacheOption.OnLoad;
+            img.UriSource = new Uri(path, UriKind.Absolute);
+            img.DecodePixelWidth = 256;
+            img.EndInit();
+            img.Freeze();
+            return img;
+        }
+        catch
+        {
+            return null;
+        }
+    }
+}

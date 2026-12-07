@@ -1,0 +1,744 @@
+<UserControl x:Class="AetherSalon.Desktop.Views.SettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:b="clr-namespace:AetherSalon.Desktop.Behaviors">
+    <UserControl.Resources>
+        <Style x:Key="Cap" TargetType="TextBlock" BasedOn="{StaticResource Text.Caption}">
+            <Setter Property="Margin" Value="0,12,0,4"/>
+        </Style>
+        <Style x:Key="Section" TargetType="Border" BasedOn="{StaticResource Card.Flat}">
+            <Setter Property="Padding" Value="22,18"/>
+            <Setter Property="Margin" Value="0,0,0,14"/>
+        </Style>
+        <Style x:Key="Hint" TargetType="TextBlock" BasedOn="{StaticResource Text.Muted}">
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Margin" Value="0,2,0,0"/>
+        </Style>
+        <Style x:Key="SwitchRow" TargetType="DockPanel">
+            <Setter Property="Margin" Value="0,8,0,0"/>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid Margin="28,4,24,20">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="250"/>
+            <ColumnDefinition Width="20"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- ═══ Section navigation ═══ -->
+        <ListBox ItemsSource="{Binding Sections}" SelectedItem="{Binding Section}">
+            <ListBox.ItemTemplate>
+                <DataTemplate>
+                    <DockPanel>
+                        <TextBlock Style="{StaticResource Icon}" Text="{Binding Icon}" FontSize="16" Margin="0,0,12,0" Foreground="{DynamicResource Brand}" VerticalAlignment="Center"/>
+                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                    </DockPanel>
+                </DataTemplate>
+            </ListBox.ItemTemplate>
+        </ListBox>
+
+        <DockPanel Grid.Column="2">
+            <!-- Unsaved changes bar -->
+            <Border DockPanel.Dock="Top" Background="{DynamicResource Brand.Softer}" CornerRadius="12" Padding="16,10" Margin="0,0,0,14"
+                    Visibility="{Binding IsDirty, Converter={StaticResource BoolToVis}}" b:Anim.FadeInOnLoad="True">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                        <Button Style="{StaticResource Button.Ghost}" Content="Discard" Command="{Binding DiscardCommand}" Margin="0,0,8,0"/>
+                        <Button Style="{StaticResource Button.Primary}" Content="Save changes" Command="{Binding SaveCommand}" IsEnabled="{Binding CanEdit}"/>
+                    </StackPanel>
+                    <TextBlock VerticalAlignment="Center" Foreground="{DynamicResource App.Text}">
+                        <Run Text="&#xE7BA;" FontFamily="{DynamicResource Font.Icons}" Foreground="{DynamicResource Brand}"/><Run Text="  You have unsaved changes. Appearance changes are previewed live."/>
+                    </TextBlock>
+                </DockPanel>
+            </Border>
+
+            <Grid>
+                <!-- ═══ Business ═══ -->
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Visibility="{Binding Section.Key, Converter={StaticResource Equals}, ConverterParameter=business}">
+                    <StackPanel MaxWidth="820" HorizontalAlignment="Left">
+                        <Border Style="{StaticResource Section}">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource Text.H3}" Text="Brand"/>
+                                <TextBlock Style="{StaticResource Hint}" Text="Shown on receipts, invoices and client messages."/>
+                                <Grid>
+                                    <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                                    <StackPanel>
+                                        <TextBlock Style="{StaticResource Cap}" Text="Business name"/>
+                                        <TextBox Text="{Binding BusinessName, UpdateSourceTrigger=PropertyChanged}"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Style="{StaticResource Cap}" Text="Tagline"/>
+                                        <TextBox Text="{Binding Tagline, UpdateSourceTrigger=PropertyChanged}"/>
+                                    </StackPanel>
+                                </Grid>
+                                <TextBlock Style="{StaticResource Cap}" Text="Logo"/>
+                                <DockPanel>
+                                    <Border DockPanel.Dock="Left" Width="56" Height="56" CornerRadius="12" Background="{DynamicResource App.SurfaceAlt}" Margin="0,0,12,0" ClipToBounds="True">
+                                        <Image Source="{Binding LogoPath, Converter={StaticResource PathToImage}}" Stretch="Uniform" Margin="6"/>
+                                    </Border>
+                                    <Button DockPanel.Dock="Right" Style="{StaticResource Button.Ghost}" Content="Remove" Command="{Binding ClearLogoCommand}" Visibility="{Binding LogoPath, Converter={StaticResource HasValueToVis}}"/>
+                                    <Button DockPanel.Dock="Right" Style="{StaticResource Button.Outline}" Content="Choose…" Command="{Binding BrowseLogoCommand}" Margin="8,0"/>
+                                    <TextBlock Text="{Binding LogoPath, TargetNullValue='No logo', FallbackValue='No logo'}" Foreground="{DynamicResource App.TextMuted}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                </DockPanel>
+                                <Grid>
+                                    <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                                    <StackPanel>
+                                        <TextBlock Style="{StaticResource Cap}" Text="Currency symbol"/>
+                                        <TextBox Text="{Binding CurrencySymbol, UpdateSourceTrigger=PropertyChanged}"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Style="{StaticResource Cap}" Text="Currency code (ISO)"/>
+                                        <TextBox Text="{Binding CurrencyCode, UpdateSourceTrigger=PropertyChanged}" MaxLength="3" CharacterCasing="Upper"/>
+                                    </StackPanel>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource Section}">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource Text.H3}" Text="This branch"/>
+                                <TextBlock Style="{StaticResource Hint}" Text="Address, phone and tax number appear on receipts. Opening hours shape the calendar."/>
+                                <Grid>
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="2*"/><ColumnDefinition Width="12"/><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition Width="1.3*"/></Grid.ColumnDefinitions>
+                                    <StackPanel>
+                                        <TextBlock Style="{StaticResource Cap}" Text="Branch name"/>
+                                        <TextBox Text="{Binding BranchName, UpdateSourceTrigger=PropertyChanged}"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Style="{StaticResource Cap}" Text="Code"/>
+                                        <TextBox Text="{Binding BranchCode, UpdateSourceTrigger=PropertyChanged}" CharacterCasing="Upper" MaxLength="8"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="4">
+                                        <TextBlock Style="{StaticResource Cap}" Text="Business type"/>
+                                        <ComboBox ItemsSource="{Binding BusinessTypes}" SelectedItem="{Binding BusinessType}">
+                                            <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Converter={StaticResource Humanize}}"/></DataTemplate></ComboBox.ItemTemplate>
+                                        </ComboBox>
+                                    </StackPanel>
+                                </Grid>
+                                <TextBlock Style="{StaticResource Cap}" Text="Address"/>
+                                <TextBox Text="{Binding BranchAddress, UpdateSourceTrigger=PropertyChanged}"/>
+                                <Grid>
+                                    <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                                    <StackPanel>
+                                        <TextBlock Style="{StaticResource Cap}" Text="Phone"/>
+                                        <TextBox Text="{Binding BranchPhone, UpdateSourceTrigger=PropertyChanged}"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Style="{StaticResource Cap}" Text="Email"/>
+                                        <TextBox Text="{Binding BranchEmail, UpdateSourceTrigger=PropertyChanged}"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="4">
+                                        <TextBlock Style="{StaticResource Cap}" Text="Tax / VAT number"/>
+                                        <TextBox Text="{Binding TaxNumber, UpdateSourceTrigger=PropertyChanged}"/>
+                                    </StackPanel>
+                                </Grid>
+                                <Grid>
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="140"/><ColumnDefinition Width="12"/><ColumnDefinition Width="140"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                                    <StackPanel>
+                                        <TextBlock Style="{StaticResource Cap}" Text="Opens at"/>
+                                        <TextBox Text="{Binding OpensAt, UpdateSourceTrigger=PropertyChanged}" b:Field.Hint="09:00"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Style="{StaticResource Cap}" Text="Closes at"/>
+                                        <TextBox Text="{Binding ClosesAt, UpdateSourceTrigger=PropertyChanged}" b:Field.Hint="19:00"/>
+                                    </StackPanel>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- ═══ Appearance ═══ -->
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Visibility="{Binding Section.Key, Converter={StaticResource Equals}, ConverterParameter=appearance}">
+                    <StackPanel MaxWidth="820" HorizontalAlignment="Left">
+                        <Border Style="{StaticResource Section}">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource Text.H3}" Text="Theme"/>
+                                <TextBlock Style="{StaticResource Hint}" Text="System follows your Windows light/dark setting."/>
+                                <ListBox Style="{StaticResource ChipList}" ItemsSource="{Binding Themes}" SelectedItem="{Binding Theme}" Margin="0,10,0,0"/>
+
+                                <TextBlock Style="{StaticResource Text.H3}" Text="Brand colour" Margin="0,22,0,0"/>
+                                <TextBlock Style="{StaticResource Hint}" Text="Buttons, highlights and charts are generated from this single colour."/>
+                                <ItemsControl ItemsSource="{Binding BrandSwatches}" Margin="0,12,0,0">
+                                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Button Width="38" Height="38" Margin="0,0,12,8" Cursor="Hand" ToolTip="{Binding}"
+                                                    Command="{Binding DataContext.PickBrandCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}">
+                                                <Button.Template>
+                                                    <ControlTemplate TargetType="Button">
+                                                        <Grid>
+                                                            <Ellipse Fill="{Binding Converter={StaticResource HexBrush}}"/>
+                                                            <Ellipse Stroke="{DynamicResource App.Text}" StrokeThickness="2" Margin="-4">
+                                                                <Ellipse.Visibility>
+                                                                    <MultiBinding Converter="{StaticResource SameText}">
+                                                                        <Binding/>
+                                                                        <Binding Path="DataContext.BrandColor" RelativeSource="{RelativeSource AncestorType=UserControl}"/>
+                                                                    </MultiBinding>
+                                                                </Ellipse.Visibility>
+                                                            </Ellipse>
+                                                        </Grid>
+                                                    </ControlTemplate>
+                                                </Button.Template>
+                                            </Button>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <DockPanel Margin="0,6,0,0" HorizontalAlignment="Left">
+                                    <Border Width="38" Height="38" CornerRadius="19" Background="{Binding BrandColor, Converter={StaticResource HexBrush}}" Margin="0,0,12,0"/>
+                                    <TextBox Width="140" Text="{Binding CustomBrandHex, UpdateSourceTrigger=PropertyChanged}" b:Field.Hint="#8B6FD6" VerticalAlignment="Center"/>
+                                    <Button Style="{StaticResource Button.Outline}" Content="Use custom colour" Command="{Binding ApplyCustomBrandCommand}" Margin="8,0,0,0" VerticalAlignment="Center"/>
+                                </DockPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource Section}">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource Text.H3}" Text="Comfort"/>
+                                <DockPanel Style="{StaticResource SwitchRow}">
+                                    <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding ReduceMotion}"/>
+                                    <StackPanel>
+                                        <TextBlock Text="Reduce motion" FontWeight="SemiBold" Foreground="{DynamicResource App.Text}"/>
+                                        <TextBlock Style="{StaticResource Hint}" Text="Turns off page transitions, count-up numbers and other animations."/>
+                                    </StackPanel>
+                                </DockPanel>
+                                <TextBlock Style="{StaticResource Cap}" Margin="0,18,0,4">
+                                    <Run Text="Text and control size  ·  "/><Run Text="{Binding UiScale, Mode=OneWay, StringFormat='{}{0:P0}'}" FontWeight="SemiBold"/>
+                                </TextBlock>
+                                <DockPanel>
+                                    <TextBlock DockPanel.Dock="Left" Text="A" FontSize="12" VerticalAlignment="Center" Foreground="{DynamicResource App.TextMuted}" Margin="0,0,10,0"/>
+                                    <TextBlock DockPanel.Dock="Right" Text="A" FontSize="20" VerticalAlignment="Center" Foreground="{DynamicResource App.TextMuted}" Margin="10,0,0,0"/>
+                                    <Slider Minimum="0.8" Maximum="1.5" TickFrequency="0.05" IsSnapToTickEnabled="True" Value="{Binding UiScale}" VerticalAlignment="Center"/>
+                                </DockPanel>
+                                <TextBlock Style="{StaticResource Hint}" Text="Bigger sizes help on touch screens at the front desk."/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- ═══ Sales & tips ═══ -->
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Visibility="{Binding Section.Key, Converter={StaticResource Equals}, ConverterParameter=sales}">
+                    <StackPanel MaxWidth="820" HorizontalAlignment="Left">
+                        <Border Style="{StaticResource Section}">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource Text.H3}" Text="Tax"/>
+                                <Grid>
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="160"/><ColumnDefinition Width="12"/><ColumnDefinition Width="200"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                                    <StackPanel>
+                                        <TextBlock Style="{StaticResource Cap}" Text="Default rate (%)"/>
+                                        <TextBox Text="{Binding TaxPercent, Converter={StaticResource DecimalText}, UpdateSourceTrigger=PropertyChanged}" b:Anim.SelectAllOnFocus="True"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Style="{StaticResource Cap}" Text="Label on receipts"/>
+                                        <TextBox Text="{Binding TaxLabel, UpdateSourceTrigger=PropertyChanged}" b:Field.Hint="VAT, GST, Tax…"/>
+                                    </StackPanel>
+                                </Grid>
+                                <DockPanel Style="{StaticResource SwitchRow}" Margin="0,14,0,0">
+                                    <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding PricesIncludeTax}"/>
+                                    <StackPanel>
+                                        <TextBlock Text="Prices include tax" FontWeight="SemiBold" Foreground="{DynamicResource App.Text}"/>
+                                        <TextBlock Style="{StaticResource Hint}" Text="On: menu prices are what the client pays. Off: tax is added at checkout."/>
+                                    </StackPanel>
+                                </DockPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource Section}">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource Text.H3}" Text="Tips"/>
+                                <TextBlock Style="{StaticResource Cap}" Text="Quick-tip buttons at checkout (%)"/>
+                                <TextBox Text="{Binding TipPresetsText, UpdateSourceTrigger=PropertyChanged}" b:Field.Hint="10, 15, 20" Width="260" HorizontalAlignment="Left"/>
+                                <DockPanel Style="{StaticResource SwitchRow}" Margin="0,14,0,0">
+                                    <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding TipOnPreTax}"/>
+                                    <StackPanel>
+                                        <TextBlock Text="Calculate tips before tax" FontWeight="SemiBold" Foreground="{DynamicResource App.Text}"/>
+                                        <TextBlock Style="{StaticResource Hint}" Text="Tip percentages apply to the service total excluding tax."/>
+                                    </StackPanel>
+                                </DockPanel>
+                                <TextBlock Style="{StaticResource Cap}" Text="How tips are shared between staff on a ticket" Margin="0,16,0,6"/>
+                                <ListBox Style="{StaticResource ChipList}" ItemsSource="{Binding TipModes}" SelectedItem="{Binding TipMode}">
+                                    <ListBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Converter={StaticResource Humanize}}"/></DataTemplate></ListBox.ItemTemplate>
+                                </ListBox>
+                                <StackPanel Visibility="{Binding TipMode, Converter={StaticResource Equals}, ConverterParameter=PoolShare}">
+                                    <TextBlock Style="{StaticResource Cap}" Text="Share of each tip that goes to the team pool (%)"/>
+                                    <TextBox Width="160" HorizontalAlignment="Left" Text="{Binding TipPoolPercent, Converter={StaticResource DecimalText}, UpdateSourceTrigger=PropertyChanged}" b:Anim.SelectAllOnFocus="True"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource Section}">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource Text.H3}" Text="Commission"/>
+                                <TextBlock Style="{StaticResource Hint}" Text="Tiered commission targets reset at the start of each period. Payout screens default to this period."/>
+                                <ListBox Style="{StaticResource ChipList}" ItemsSource="{Binding CommissionPeriods}" SelectedItem="{Binding CommissionPeriod}" Margin="0,10,0,0"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- ═══ Loyalty ═══ -->
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Visibility="{Binding Section.Key, Converter={StaticResource Equals}, ConverterParameter=loyalty}">
+                    <StackPanel MaxWidth="820" HorizontalAlignment="Left">
+                        <Border Style="{StaticResource Section}">
+                            <StackPanel>
+                                <DockPanel>
+                                    <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding LoyaltyEnabled}"/>
+                                    <StackPanel>
+                                        <TextBlock Style="{StaticResource Text.H3}" Text="Loyalty points"/>
+                                        <TextBlock Style="{StaticResource Hint}" Text="Clients earn points on every paid visit and redeem them as a payment method."/>
+                                    </StackPanel>
+                                </DockPanel>
+                                <StackPanel IsEnabled="{Binding LoyaltyEnabled}">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                                        <StackPanel>
+                                            <TextBlock Style="{StaticResource Cap}" Text="Points per 1 spent"/>
+                                            <TextBox Text="{Binding PointsPerUnit, Converter={StaticResource DecimalText}, UpdateSourceTrigger=PropertyChanged}" b:Anim.SelectAllOnFocus="True"/>
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2">
+                                            <TextBlock Style="{StaticResource Cap}" Text="Value of 1 point"/>
+                                            <TextBox Text="{Binding PointValue, Converter={StaticResource DecimalText}, UpdateSourceTrigger=PropertyChanged}" b:Anim.SelectAllOnFocus="True"/>
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="4">
+                                            <TextBlock Style="{StaticResource Cap}" Text="Minimum to redeem"/>
+                                            <TextBox Text="{Binding MinimumRedeem, UpdateSourceTrigger=PropertyChanged}" b:Anim.SelectAllOnFocus="True"/>
+                                        </StackPanel>
+                                    </Grid>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition Width="2*"/></Grid.ColumnDefinitions>
+                                        <StackPanel>
+                                            <TextBlock Style="{StaticResource Cap}" Text="Birthday bonus (points)"/>
+                                            <TextBox Text="{Binding BirthdayBonus, UpdateSourceTrigger=PropertyChanged}" b:Anim.SelectAllOnFocus="True"/>
+                                        </StackPanel>
+                                    </Grid>
+                                    <DockPanel Style="{StaticResource SwitchRow}" Margin="0,14,0,0">
+                                        <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding EarnOnRetail}"/>
+                                        <TextBlock Text="Earn points on retail products too" FontWeight="SemiBold" Foreground="{DynamicResource App.Text}" VerticalAlignment="Center"/>
+                                    </DockPanel>
+                                </StackPanel>
+                                <Border Background="{DynamicResource Brand.Softer}" CornerRadius="10" Padding="14,10" Margin="0,16,0,0">
+                                    <DockPanel>
+                                        <TextBlock Style="{StaticResource Icon}" Text="&#xE734;" Foreground="{DynamicResource Brand}" Margin="0,0,10,0" VerticalAlignment="Top"/>
+                                        <TextBlock Text="{Binding LoyaltyExample}" TextWrapping="Wrap" Foreground="{DynamicResource App.Text}"/>
+                                    </DockPanel>
+                                </Border>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- ═══ Calendar ═══ -->
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Visibility="{Binding Section.Key, Converter={StaticResource Equals}, ConverterParameter=calendar}">
+                    <StackPanel MaxWidth="820" HorizontalAlignment="Left">
+                        <Border Style="{StaticResource Section}">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource Text.H3}" Text="Booking grid"/>
+                                <TextBlock Style="{StaticResource Cap}" Text="Time slot length (minutes)"/>
+                                <ListBox Style="{StaticResource ChipList}" ItemsSource="{Binding SlotOptions}" SelectedItem="{Binding SlotMinutes}"/>
+                                <DockPanel Style="{StaticResource SwitchRow}" Margin="0,14,0,0">
+                                    <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding AllowDoubleBooking}"/>
+                                    <StackPanel>
+                                        <TextBlock Text="Allow double booking" FontWeight="SemiBold" Foreground="{DynamicResource App.Text}"/>
+                                        <TextBlock Style="{StaticResource Hint}" Text="Lets the front desk overlap appointments (with a warning), e.g. during a colour's processing time."/>
+                                    </StackPanel>
+                                </DockPanel>
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource Section}">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource Text.H3}" Text="No-shows &amp; cancellations"/>
+                                <Grid>
+                                    <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                                    <StackPanel>
+                                        <TextBlock Style="{StaticResource Cap}" Text="No-show fee (% of booked services)"/>
+                                        <TextBox Text="{Binding NoShowFeePercent, Converter={StaticResource DecimalText}, UpdateSourceTrigger=PropertyChanged}" b:Anim.SelectAllOnFocus="True"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Style="{StaticResource Cap}" Text="Late-cancellation window (hours)"/>
+                                        <TextBox Text="{Binding CancellationWindowHours, UpdateSourceTrigger=PropertyChanged}" b:Anim.SelectAllOnFocus="True"/>
+                                    </StackPanel>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource Section}">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource Text.H3}" Text="Reminders"/>
+                                <DockPanel Style="{StaticResource SwitchRow}">
+                                    <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding AutoSendReminders}"/>
+                                    <StackPanel>
+                                        <TextBlock Text="Send reminders automatically" FontWeight="SemiBold" Foreground="{DynamicResource App.Text}"/>
+                                        <TextBlock Style="{StaticResource Hint}" Text="Uses the reminder template under Messages, via SMS or WhatsApp."/>
+                                    </StackPanel>
+                                </DockPanel>
+                                <TextBlock Style="{StaticResource Cap}" Text="Hours before the appointment"/>
+                                <TextBox Width="160" HorizontalAlignment="Left" Text="{Binding ReminderHoursBefore, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding AutoSendReminders}" b:Anim.SelectAllOnFocus="True"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- ═══ Receipts ═══ -->
+                <Grid Visibility="{Binding Section.Key, Converter={StaticResource Equals}, ConverterParameter=receipts}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="18"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <StackPanel>
+                            <Border Style="{StaticResource Section}">
+                                <StackPanel>
+                                    <DockPanel>
+                                        <Button DockPanel.Dock="Right" Style="{StaticResource Button.Ghost}" Content="Reset to default" Command="{Binding ResetReceiptCommand}"/>
+                                        <TextBlock Style="{StaticResource Text.H3}" Text="Layout" VerticalAlignment="Center"/>
+                                    </DockPanel>
+                                    <TextBlock Style="{StaticResource Cap}" Text="Header"/>
+                                    <TextBox Style="{StaticResource TextBox.Multiline}" Text="{Binding ReceiptHeader, UpdateSourceTrigger=PropertyChanged}" MinHeight="90" FontFamily="Consolas"/>
+                                    <TextBlock Style="{StaticResource Cap}" Text="Footer"/>
+                                    <TextBox Style="{StaticResource TextBox.Multiline}" Text="{Binding ReceiptFooter, UpdateSourceTrigger=PropertyChanged}" MinHeight="90" FontFamily="Consolas"/>
+                                    <TextBlock Style="{StaticResource Hint}" Margin="0,6,0,0"
+                                               Text="Placeholders: {BusinessName} {Tagline} {BranchName} {BranchAddress} {BranchPhone} {TaxNumber} {ClientFirstName} {ClientName} {TicketNumber} {Total} {Date} {Cashier}"/>
+                                    <DockPanel Style="{StaticResource SwitchRow}" Margin="0,14,0,0">
+                                        <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding ReceiptShowStaff}"/>
+                                        <TextBlock Text="Show who did each service" FontWeight="SemiBold" Foreground="{DynamicResource App.Text}" VerticalAlignment="Center"/>
+                                    </DockPanel>
+                                    <DockPanel Style="{StaticResource SwitchRow}">
+                                        <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding ReceiptShowLoyalty}"/>
+                                        <TextBlock Text="Show loyalty points earned and balance" FontWeight="SemiBold" Foreground="{DynamicResource App.Text}" VerticalAlignment="Center"/>
+                                    </DockPanel>
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource Section}">
+                                <StackPanel>
+                                    <TextBlock Style="{StaticResource Text.H3}" Text="Printer"/>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="2*"/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                                        <StackPanel>
+                                            <TextBlock Style="{StaticResource Cap}" Text="Receipt printer"/>
+                                            <ComboBox ItemsSource="{Binding Printers}" SelectedItem="{Binding PrinterName}">
+                                                <ComboBox.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <TextBlock x:Name="T" Text="{Binding}"/>
+                                                        <DataTemplate.Triggers>
+                                                            <DataTrigger Binding="{Binding}" Value=""><Setter TargetName="T" Property="Text" Value="Windows default printer"/></DataTrigger>
+                                                        </DataTemplate.Triggers>
+                                                    </DataTemplate>
+                                                </ComboBox.ItemTemplate>
+                                            </ComboBox>
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2">
+                                            <TextBlock Style="{StaticResource Cap}" Text="Width (characters)"/>
+                                            <TextBox Text="{Binding ReceiptWidth, UpdateSourceTrigger=PropertyChanged}" b:Anim.SelectAllOnFocus="True"/>
+                                        </StackPanel>
+                                    </Grid>
+                                    <TextBlock Style="{StaticResource Hint}" Margin="0,6,0,0" Text="58 mm paper ≈ 32 characters, 80 mm ≈ 42–48. Leave the printer blank to use the Windows default."/>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </ScrollViewer>
+                    <Border Grid.Column="2" Style="{StaticResource Card}" Padding="0" VerticalAlignment="Top">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource Text.Caption}" Text="LIVE PREVIEW" Margin="18,14,18,8"/>
+                            <Border Background="White" Margin="14,0,14,14" Padding="16,14" CornerRadius="4">
+                                <Border.Effect><DropShadowEffect BlurRadius="12" ShadowDepth="2" Opacity="0.15"/></Border.Effect>
+                                <ScrollViewer VerticalScrollBarVisibility="Auto" MaxHeight="620" HorizontalScrollBarVisibility="Auto">
+                                    <TextBlock Text="{Binding ReceiptPreview}" FontFamily="Consolas" FontSize="11.5" Foreground="#222"/>
+                                </ScrollViewer>
+                            </Border>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+
+                <!-- ═══ Messages ═══ -->
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Visibility="{Binding Section.Key, Converter={StaticResource Equals}, ConverterParameter=messages}">
+                    <StackPanel MaxWidth="820" HorizontalAlignment="Left">
+                        <Border Style="{StaticResource Section}">
+                            <StackPanel>
+                                <DockPanel>
+                                    <Button DockPanel.Dock="Right" Style="{StaticResource Button.Ghost}" Content="Reset all to default" Command="{Binding ResetMessagesCommand}"/>
+                                    <TextBlock Style="{StaticResource Text.H3}" Text="Message templates" VerticalAlignment="Center"/>
+                                </DockPanel>
+                                <TextBlock Style="{StaticResource Hint}" Text="Sent by SMS or WhatsApp. Keep them short — one SMS is 160 characters."/>
+                                <ListBox Style="{StaticResource ChipList}" ItemsSource="{Binding MessageKinds}" SelectedItem="{Binding SelectedMessage}" Margin="0,12,0,0"/>
+                                <TextBox Style="{StaticResource TextBox.Multiline}" Text="{Binding CurrentTemplate, UpdateSourceTrigger=PropertyChanged}" MinHeight="100" Margin="0,12,0,0"/>
+                                <TextBlock Style="{StaticResource Cap}" Text="Insert a placeholder"/>
+                                <ItemsControl ItemsSource="{Binding MessageTokens}">
+                                    <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Button Style="{StaticResource Button.Outline}" Content="{Binding}" Margin="0,0,6,6" Padding="10,4" FontSize="12"
+                                                    Command="{Binding DataContext.InsertTokenCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource Section}">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource Text.Caption}" Text="PREVIEW"/>
+                                <Border Background="{DynamicResource Brand.Soft}" CornerRadius="16,16,16,4" Padding="14,10" Margin="0,10,80,0" HorizontalAlignment="Left">
+                                    <TextBlock Text="{Binding MessagePreview}" TextWrapping="Wrap" Foreground="{DynamicResource App.Text}"/>
+                                </Border>
+                                <TextBlock Style="{StaticResource Hint}" Margin="0,8,0,0">
+                                    <Run Text="{Binding MessagePreview.Length, Mode=OneWay}"/><Run Text=" characters"/>
+                                </TextBlock>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- ═══ Cash drawer ═══ -->
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Visibility="{Binding Section.Key, Converter={StaticResource Equals}, ConverterParameter=cash}">
+                    <StackPanel MaxWidth="820" HorizontalAlignment="Left">
+                        <Border Style="{StaticResource Section}">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource Text.H3}" Text="Cash up"/>
+                                <TextBlock Style="{StaticResource Cap}" Text="Default opening float"/>
+                                <TextBox Width="180" HorizontalAlignment="Left" Text="{Binding OpeningFloat, Converter={StaticResource DecimalText}, UpdateSourceTrigger=PropertyChanged}" b:Anim.SelectAllOnFocus="True"/>
+                                <TextBlock Style="{StaticResource Hint}" Text="Pre-filled each morning; can be changed on the day."/>
+                                <TextBlock Style="{StaticResource Cap}" Text="Notes and coins to count" Margin="0,16,0,4"/>
+                                <TextBox Text="{Binding DenominationsText, UpdateSourceTrigger=PropertyChanged}" b:Field.Hint="100, 50, 20, 10, 5, 1, 0.25, 0.10, 0.05"/>
+                                <TextBlock Style="{StaticResource Hint}" Text="Comma separated. These become the rows on the Cash up count screen."/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- ═══ Roles & access ═══ -->
+                <Grid Visibility="{Binding Section.Key, Converter={StaticResource Equals}, ConverterParameter=roles}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="260"/>
+                        <ColumnDefinition Width="16"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Border Style="{StaticResource Card.Flat}" Padding="10">
+                        <DockPanel>
+                            <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="4,8,0,0">
+                                <Button Style="{StaticResource Button.Outline}" Content="New role" Command="{Binding AddRoleCommand}" Margin="0,0,6,0"/>
+                                <Button Style="{StaticResource Button.Ghost}" Content="Duplicate" Command="{Binding DuplicateRoleCommand}"/>
+                            </StackPanel>
+                            <ListBox ItemsSource="{Binding Roles}" SelectedItem="{Binding SelectedRole}">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold"/>
+                                            <TextBlock Text="{Binding Meta}" Style="{StaticResource Text.Caption}" Margin="0,2,0,0"/>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                        </DockPanel>
+                    </Border>
+
+                    <Border Grid.Column="2" Style="{StaticResource Card.Flat}" Padding="20,16" Visibility="{Binding SelectedRole, Converter={StaticResource HasValueToVis}}">
+                        <DockPanel>
+                            <StackPanel DockPanel.Dock="Top">
+                                <Border Background="{DynamicResource App.SurfaceAlt}" CornerRadius="10" Padding="12,8" Margin="0,0,0,12" Visibility="{Binding IsSystemRole, Converter={StaticResource BoolToVis}}">
+                                    <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource App.TextMuted}">
+                                        <Run Text="&#xE72E;" FontFamily="{DynamicResource Font.Icons}"/><Run Text="  This is a system role with full access. It can't be edited or deleted — duplicate it to make a variation."/>
+                                    </TextBlock>
+                                </Border>
+                                <Grid IsEnabled="{Binding IsSystemRole, Converter={StaticResource InverseBool}}">
+                                    <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="12"/><ColumnDefinition Width="2*"/><ColumnDefinition Width="12"/><ColumnDefinition/></Grid.ColumnDefinitions>
+                                    <StackPanel>
+                                        <TextBlock Style="{StaticResource Text.Caption}" Text="Role name" Margin="0,0,0,4"/>
+                                        <TextBox Text="{Binding RoleName, UpdateSourceTrigger=PropertyChanged}"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Style="{StaticResource Text.Caption}" Text="Description" Margin="0,0,0,4"/>
+                                        <TextBox Text="{Binding RoleDescription, UpdateSourceTrigger=PropertyChanged}"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="4">
+                                        <TextBlock Style="{StaticResource Text.Caption}" Text="Home dashboard" Margin="0,0,0,4"/>
+                                        <ComboBox ItemsSource="{Binding DashboardKindOptions}" SelectedItem="{Binding RoleDashboard}">
+                                            <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Converter={StaticResource Humanize}}"/></DataTemplate></ComboBox.ItemTemplate>
+                                        </ComboBox>
+                                    </StackPanel>
+                                </Grid>
+                                <DockPanel Margin="0,16,0,8">
+                                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Visibility="{Binding IsSystemRole, Converter={StaticResource BoolToVis}, ConverterParameter=invert}">
+                                        <Button Style="{StaticResource Button.Ghost}" Content="Select all" Command="{Binding GrantAllCommand}" CommandParameter="all"/>
+                                        <Button Style="{StaticResource Button.Ghost}" Content="Clear all" Command="{Binding GrantAllCommand}" CommandParameter="none"/>
+                                    </StackPanel>
+                                    <TextBlock VerticalAlignment="Center">
+                                        <Run Text="Permissions" FontWeight="SemiBold" Foreground="{DynamicResource App.Text}" FontSize="15"/><Run Text="  ·  " Foreground="{DynamicResource App.TextMuted}"/><Run Text="{Binding GrantedCount, Mode=OneWay}" Foreground="{DynamicResource App.TextMuted}"/><Run Text=" granted" Foreground="{DynamicResource App.TextMuted}"/>
+                                    </TextBlock>
+                                </DockPanel>
+                            </StackPanel>
+
+                            <DockPanel DockPanel.Dock="Bottom" Margin="0,12,0,0" LastChildFill="False">
+                                <Button DockPanel.Dock="Left" Style="{StaticResource Button.Danger}" Content="Delete role" Command="{Binding DeleteRoleCommand}"
+                                        Visibility="{Binding IsSystemRole, Converter={StaticResource BoolToVis}, ConverterParameter=invert}"/>
+                                <Button DockPanel.Dock="Right" Style="{StaticResource Button.Primary}" Content="Save role" Command="{Binding SaveRoleCommand}" IsEnabled="{Binding IsRoleDirty}"/>
+                                <Button DockPanel.Dock="Right" Style="{StaticResource Button.Ghost}" Content="Undo changes" Command="{Binding RevertRoleCommand}" Margin="0,0,8,0"
+                                        Visibility="{Binding IsRoleDirty, Converter={StaticResource BoolToVis}}"/>
+                            </DockPanel>
+
+                            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                <StackPanel>
+                                    <!-- Module × action matrix -->
+                                    <Grid Margin="0,0,0,6">
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="320"/></Grid.ColumnDefinitions>
+                                        <TextBlock Style="{StaticResource Text.Caption}" Text="AREA"/>
+                                        <ItemsControl Grid.Column="1" ItemsSource="{Binding ActionHeaders}">
+                                            <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Rows="1"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate><TextBlock Style="{StaticResource Text.Caption}" Text="{Binding}" HorizontalAlignment="Center"/></DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </Grid>
+                                    <ItemsControl ItemsSource="{Binding ModulePermissions}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Border BorderBrush="{DynamicResource App.Border}" BorderThickness="0,1,0,0" Padding="0,6">
+                                                    <Grid>
+                                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="320"/></Grid.ColumnDefinitions>
+                                                        <Button Style="{StaticResource Button.Ghost}" Content="{Binding Label}" HorizontalAlignment="Left" Padding="6,4" ToolTip="Toggle the whole row"
+                                                                Command="{Binding DataContext.ToggleModuleCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
+                                                        <ItemsControl Grid.Column="1" ItemsSource="{Binding Actions}">
+                                                            <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Rows="1"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                                                            <ItemsControl.ItemTemplate>
+                                                                <DataTemplate>
+                                                                    <CheckBox IsChecked="{Binding IsOn}" IsEnabled="{Binding IsEditable}" HorizontalAlignment="Center" VerticalAlignment="Center" ToolTip="{Binding Key}"/>
+                                                                </DataTemplate>
+                                                            </ItemsControl.ItemTemplate>
+                                                        </ItemsControl>
+                                                    </Grid>
+                                                </Border>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+
+                                    <TextBlock Style="{StaticResource Text.Caption}" Text="SPECIAL PERMISSIONS" Margin="0,18,0,6"/>
+                                    <ItemsControl ItemsSource="{Binding SpecialPermissions}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Border BorderBrush="{DynamicResource App.Border}" BorderThickness="0,1,0,0" Padding="6,8">
+                                                    <DockPanel>
+                                                        <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding IsOn}" IsEnabled="{Binding IsEditable}" VerticalAlignment="Center"/>
+                                                        <StackPanel>
+                                                            <TextBlock Text="{Binding Label}" FontWeight="SemiBold" Foreground="{DynamicResource App.Text}"/>
+                                                            <TextBlock Style="{StaticResource Hint}" Text="{Binding Description}"/>
+                                                        </StackPanel>
+                                                    </DockPanel>
+                                                </Border>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </ScrollViewer>
+                        </DockPanel>
+                    </Border>
+                </Grid>
+
+                <!-- ═══ Data & sync ═══ -->
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Visibility="{Binding Section.Key, Converter={StaticResource Equals}, ConverterParameter=data}">
+                    <StackPanel MaxWidth="820" HorizontalAlignment="Left">
+                        <Border Style="{StaticResource Section}">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource Text.H3}" Text="Database"/>
+                                <TextBlock Style="{StaticResource Hint}" Text="{Binding DatabaseDescription, StringFormat='In use: {0}'}"/>
+                                <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                                    <Button Style="{StaticResource Button.Outline}" Content="Back up now…" Command="{Binding BackupCommand}" Margin="0,0,8,0"
+                                            Visibility="{Binding CanBackup, Converter={StaticResource BoolToVis}}"/>
+                                    <Button Style="{StaticResource Button.Ghost}" Content="Open data folder" Command="{Binding OpenDataFolderCommand}"/>
+                                </StackPanel>
+
+                                <TextBlock Style="{StaticResource Cap}" Text="Provider" Margin="0,18,0,6"/>
+                                <ListBox Style="{StaticResource ChipList}" ItemsSource="{Binding Providers}" SelectedItem="{Binding DbProvider}"/>
+                                <TextBlock Style="{StaticResource Hint}" Text="SQLite keeps everything on this computer (best for one till, works fully offline). SQL Server lets several tills share one database."/>
+                                <TextBlock Style="{StaticResource Cap}" Text="Connection string"/>
+                                <TextBox Text="{Binding DbConnectionString, UpdateSourceTrigger=PropertyChanged}" FontFamily="Consolas"
+                                         b:Field.Hint="Blank = default local file. SQL Server e.g. Server=.;Database=AetherSalon;Trusted_Connection=True;TrustServerCertificate=True"/>
+                                <DockPanel Margin="0,10,0,0">
+                                    <Button DockPanel.Dock="Left" Style="{StaticResource Button.Outline}" Content="Test connection" Command="{Binding TestConnectionCommand}" Margin="0,0,12,0"/>
+                                    <TextBlock Text="{Binding DbTestResult}" TextWrapping="Wrap" VerticalAlignment="Center">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Foreground" Value="{DynamicResource App.Danger}"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding DbTestOk}" Value="True"><Setter Property="Foreground" Value="{DynamicResource App.Success}"/></DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                </DockPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource Section}">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource Text.H3}" Text="Messaging gateway"/>
+                                <TextBlock Style="{StaticResource Hint}" Text="Optional. AetherSalon posts {channel, to, subject, body} JSON to this webhook — connect it to Twilio, the WhatsApp Cloud API, SendGrid or an automation tool. Without it, messages are logged and WhatsApp links open on this PC."/>
+                                <TextBlock Style="{StaticResource Cap}" Text="Webhook URL"/>
+                                <TextBox Text="{Binding WebhookUrl, UpdateSourceTrigger=PropertyChanged}" b:Field.Hint="https://…"/>
+                                <TextBlock Style="{StaticResource Cap}" Text="API key (sent as a bearer token)"/>
+                                <PasswordBox b:Field.Password="{Binding WebhookApiKey}"/>
+                                <DockPanel Margin="0,14,0,0" LastChildFill="False">
+                                    <Button DockPanel.Dock="Right" Style="{StaticResource Button.Primary}" Content="Save connection settings" Command="{Binding SaveConnectionsCommand}"
+                                            IsEnabled="{Binding IsConnectionDirty}"/>
+                                    <TextBlock DockPanel.Dock="Left" Style="{StaticResource Hint}" Text="Database and gateway changes apply after a restart." VerticalAlignment="Center"/>
+                                </DockPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource Section}">
+                            <StackPanel>
+                                <DockPanel>
+                                    <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding SyncEnabled}"/>
+                                    <StackPanel>
+                                        <TextBlock Style="{StaticResource Text.H3}" Text="Multi-branch sync"/>
+                                        <TextBlock Style="{StaticResource Hint}" Text="Every till keeps trading offline; changes are pushed to and pulled from your sync server whenever the internet is available."/>
+                                    </StackPanel>
+                                </DockPanel>
+                                <Grid IsEnabled="{Binding SyncEnabled}">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="12"/><ColumnDefinition Width="170"/></Grid.ColumnDefinitions>
+                                    <StackPanel>
+                                        <TextBlock Style="{StaticResource Cap}" Text="Sync server"/>
+                                        <TextBox Text="{Binding SyncEndpoint, UpdateSourceTrigger=PropertyChanged}" b:Field.Hint="https://sync.example.com/"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2">
+                                        <TextBlock Style="{StaticResource Cap}" Text="Every (seconds)"/>
+                                        <TextBox Text="{Binding SyncInterval, UpdateSourceTrigger=PropertyChanged}" b:Anim.SelectAllOnFocus="True"/>
+                                    </StackPanel>
+                                </Grid>
+                                <Border Background="{DynamicResource App.SurfaceAlt}" CornerRadius="10" Padding="14,10" Margin="0,14,0,0">
+                                    <DockPanel>
+                                        <Button DockPanel.Dock="Right" Style="{StaticResource Button.Outline}" Content="Sync now" Command="{Binding SyncNowCommand}"/>
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding SyncStateText}" FontWeight="SemiBold" Foreground="{DynamicResource App.Text}"/>
+                                            <TextBlock Style="{StaticResource Hint}" Text="{Binding SyncDetail}"/>
+                                        </StackPanel>
+                                    </DockPanel>
+                                </Border>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- ═══ Audit log ═══ -->
+                <DockPanel Visibility="{Binding Section.Key, Converter={StaticResource Equals}, ConverterParameter=audit}">
+                    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,12">
+                        <Button DockPanel.Dock="Right" Style="{StaticResource Button.Icon}" Content="&#xE72C;" Command="{Binding RefreshAuditCommand}" ToolTip="Refresh"/>
+                        <DatePicker DockPanel.Dock="Left" SelectedDate="{Binding AuditFrom}" Width="150"/>
+                        <TextBlock DockPanel.Dock="Left" Text="to" Margin="8,0" VerticalAlignment="Center" Foreground="{DynamicResource App.TextMuted}"/>
+                        <DatePicker DockPanel.Dock="Left" SelectedDate="{Binding AuditTo}" Width="150" Margin="0,0,12,0"/>
+                        <TextBox Style="{StaticResource TextBox.Search}" Text="{Binding AuditSearch, UpdateSourceTrigger=PropertyChanged}" b:Field.Hint="Search action, person or details" Margin="0,0,8,0"/>
+                    </DockPanel>
+                    <TextBlock DockPanel.Dock="Bottom" Style="{StaticResource Hint}" Margin="0,8,0,0" Text="Showing the most recent 500 entries for the selected dates. The log can't be edited."/>
+                    <DataGrid ItemsSource="{Binding AuditEntries}">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="WHEN" Binding="{Binding When, StringFormat='{}{0:d MMM HH:mm:ss}'}" Width="140"/>
+                            <DataGridTextColumn Header="WHO" Binding="{Binding Staff}" Width="150"/>
+                            <DataGridTextColumn Header="ACTION" Binding="{Binding Action}" Width="180"/>
+                            <DataGridTextColumn Header="DETAILS" Binding="{Binding Details}" Width="*"/>
+                            <DataGridTextColumn Header="TILL" Binding="{Binding Machine}" Width="120"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </DockPanel>
+            </Grid>
+        </DockPanel>
+    </Grid>
+</UserControl>
