@@ -48,7 +48,7 @@
                                                 Command="{Binding DataContext.EditStaffCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
                                         <StackPanel VerticalAlignment="Center">
                                             <TextBlock Text="{Binding Staff.FullName}" FontWeight="SemiBold" FontSize="15.5" Foreground="{DynamicResource App.Text}"/>
-                                            <TextBlock FontSize="12.5" Foreground="{DynamicResource App.TextMuted}">
+                                            <TextBlock FontSize="12.5" Foreground="{DynamicResource App.TextMuted}" TextTrimming="CharacterEllipsis">
                                                 <Run Text="{Binding Staff.Title, Mode=OneWay}"/><Run Text=" · "/><Run Text="{Binding RoleName, Mode=OneWay}"/>
                                             </TextBlock>
                                         </StackPanel>

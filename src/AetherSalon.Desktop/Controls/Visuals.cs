@@ -64,7 +64,7 @@ public sealed record ChartPoint(string Label, double Value, string? Caption = nu
 public sealed class BarChart : Grid
 {
     public static readonly DependencyProperty ItemsProperty =
-        DependencyProperty.Register(nameof(Items), typeof(IEnumerable), typeof(BarChart), new PropertyMetadata(null, (d, _) => ((BarChart)d).Rebuild()));
+        DependencyProperty.Register(nameof(Items), typeof(IEnumerable), typeof(BarChart), new PropertyMetadata(null, (d, e) => ((BarChart)d).OnItemsChanged(e)));
     public static readonly DependencyProperty ShowValuesProperty =
         DependencyProperty.Register(nameof(ShowValues), typeof(bool), typeof(BarChart), new PropertyMetadata(false, (d, _) => ((BarChart)d).Rebuild()));
     public static readonly DependencyProperty BarMaxWidthProperty =
@@ -73,6 +73,24 @@ public sealed class BarChart : Grid
     public IEnumerable? Items { get => (IEnumerable?)GetValue(ItemsProperty); set => SetValue(ItemsProperty, value); }
     public bool ShowValues { get => (bool)GetValue(ShowValuesProperty); set => SetValue(ShowValuesProperty, value); }
     public double BarMaxWidth { get => (double)GetValue(BarMaxWidthProperty); set => SetValue(BarMaxWidthProperty, value); }
+
+    private bool _rebuildQueued;
+
+    /// <summary>Tracks the collection itself too, so charts filled after they are shown still draw.</summary>
+    private void OnItemsChanged(DependencyPropertyChangedEventArgs e)
+    {
+        if (e.OldValue is System.Collections.Specialized.INotifyCollectionChanged oldC) oldC.CollectionChanged -= OnCollectionChanged;
+        if (e.NewValue is System.Collections.Specialized.INotifyCollectionChanged newC) newC.CollectionChanged += OnCollectionChanged;
+        Rebuild();
+    }
+
+    private void OnCollectionChanged(object? sender, System.Collections.Specialized.NotifyCollectionChangedEventArgs e)
+    {
+        // Batch a Clear() + many Add() calls into one rebuild.
+        if (_rebuildQueued) return;
+        _rebuildQueued = true;
+        Dispatcher.BeginInvoke(System.Windows.Threading.DispatcherPriority.Background, () => { _rebuildQueued = false; Rebuild(); });
+    }
 
     private void Rebuild()
     {

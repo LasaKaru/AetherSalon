@@ -96,3 +96,17 @@ public class AdminTests
         }
     }
 }
+
+public class FileStorageTests
+{
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("   ")]
+    public void Blank_media_root_falls_back_to_the_default_folder(string? root)
+    {
+        // appsettings.json ships "Media": { "Root": null }, which IConfiguration reads as "".
+        var storage = new AetherSalon.Infrastructure.Services.LocalFileStorage(root);
+        Assert.EndsWith(Path.Combine("AetherSalon", "media"), storage.GetFullPath("").TrimEnd(Path.DirectorySeparatorChar));
+    }
+}

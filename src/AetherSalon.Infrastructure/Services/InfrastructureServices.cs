@@ -11,7 +11,8 @@ public sealed class LocalFileStorage : IFileStorage
 
     public LocalFileStorage(string? root = null)
     {
-        _root = root ?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AetherSalon", "media");
+        // Configuration turns a JSON null ("Media": { "Root": null }) into "", so treat blank as "use the default".
+        _root = !string.IsNullOrWhiteSpace(root) ? root : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AetherSalon", "media");
         Directory.CreateDirectory(_root);
     }
 

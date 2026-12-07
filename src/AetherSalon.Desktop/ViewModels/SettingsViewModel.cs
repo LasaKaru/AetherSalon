@@ -393,7 +393,6 @@ public sealed partial class SettingsViewModel : PageViewModel
                 Lines =
                 {
                     new TicketLine { Description = "Balayage & toner", Type = TicketLineType.Service, Gross = 120, StaffName = "Sofia", SortOrder = 0 },
-                    new TicketLine { Description = "Blow-dry finish", Type = TicketLineType.Service, Gross = 0, StaffName = "Sofia", SortOrder = 1, ClientPackageItemId = Guid.Empty },
                     new TicketLine { Description = "Repair mask 200ml", Type = TicketLineType.Product, Quantity = 1, Gross = 28, LineDiscount = 2.8m, DiscountReason = "Member 10%", SortOrder = 2 }
                 }
             };
