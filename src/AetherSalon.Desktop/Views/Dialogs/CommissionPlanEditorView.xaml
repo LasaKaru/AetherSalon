@@ -1,0 +1,88 @@
+<UserControl x:Class="AetherSalon.Desktop.Views.Dialogs.CommissionPlanEditorView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:b="clr-namespace:AetherSalon.Desktop.Behaviors">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" MaxHeight="680">
+        <StackPanel Margin="24,4,24,22">
+            <TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" b:Field.Hint="Plan name" FontSize="15"/>
+            <UniformGrid Columns="2" Margin="0,12,0,0">
+                <StackPanel Margin="0,0,6,0">
+                    <TextBlock Style="{StaticResource Text.Caption}" Text="Default service commission %" Margin="0,0,0,4"/>
+                    <TextBox Text="{Binding ServiceRate, Converter={StaticResource DecimalText}}" b:Anim.SelectAllOnFocus="True"/>
+                </StackPanel>
+                <StackPanel Margin="6,0,0,0">
+                    <TextBlock Style="{StaticResource Text.Caption}" Text="Default retail commission %" Margin="0,0,0,4"/>
+                    <TextBox Text="{Binding RetailRate, Converter={StaticResource DecimalText}}" b:Anim.SelectAllOnFocus="True"/>
+                </StackPanel>
+            </UniformGrid>
+            <WrapPanel Margin="0,12,0,0">
+                <CheckBox Style="{StaticResource Switch}" Content="Deduct backbar product cost first" IsChecked="{Binding DeductBackbar}" Margin="0,0,20,0"/>
+                <CheckBox Style="{StaticResource Switch}" Content="Pay on package redemptions" IsChecked="{Binding PayOnPackages}"/>
+            </WrapPanel>
+
+            <DockPanel Margin="0,20,0,6">
+                <Button DockPanel.Dock="Right" Style="{StaticResource Button.Ghost}" Content="+ Override" Command="{Binding AddRuleCommand}"/>
+                <TextBlock Style="{StaticResource Text.Label}" Text="OVERRIDES" VerticalAlignment="Center"/>
+            </DockPanel>
+            <TextBlock Style="{StaticResource Text.Caption}" Text="The most specific match wins: service › category › all services; product › brand › all retail." Margin="0,0,0,8"/>
+            <ItemsControl ItemsSource="{Binding Rules}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Grid Margin="0,0,0,8" b:Anim.SlideInOnLoad="True">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="150"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="120"/>
+                                <ColumnDefinition Width="90"/>
+                                <ColumnDefinition Width="30"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <ComboBox ItemsSource="{Binding DataContext.Scopes, RelativeSource={RelativeSource AncestorType=UserControl}}" SelectedItem="{Binding Scope}">
+                                <ComboBox.ItemTemplate><DataTemplate><TextBlock Text="{Binding Converter={StaticResource Humanize}}"/></DataTemplate></ComboBox.ItemTemplate>
+                            </ComboBox>
+                            <ComboBox Grid.Column="1" Margin="8,0,0,0" ItemsSource="{Binding Targets}" SelectedItem="{Binding Target}" DisplayMemberPath="Name"
+                                      Visibility="{Binding HasTargets, Converter={StaticResource BoolToVis}}"/>
+                            <TextBox Grid.Column="1" Margin="8,0,0,0" Text="{Binding Brand, UpdateSourceTrigger=PropertyChanged}" b:Field.Hint="Brand name"
+                                     Visibility="{Binding IsBrand, Converter={StaticResource BoolToVis}}"/>
+                            <ComboBox Grid.Column="2" Margin="8,0,0,0" ItemsSource="{Binding DataContext.ValueTypes, RelativeSource={RelativeSource AncestorType=UserControl}}" SelectedItem="{Binding ValueType}"/>
+                            <TextBox Grid.Column="3" Margin="8,0,0,0" Text="{Binding Value, Converter={StaticResource DecimalText}}" b:Anim.SelectAllOnFocus="True"/>
+                            <TextBlock Grid.Column="4" Text="{Binding ValueHint}" VerticalAlignment="Center" Margin="6,0,0,0" Foreground="{DynamicResource App.TextMuted}"/>
+                            <Button Grid.Column="5" Style="{StaticResource Button.Icon}" Content="&#xE711;" ToolTip="Remove"
+                                    Command="{Binding DataContext.RemoveRuleCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
+                        </Grid>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <TextBlock Style="{StaticResource Text.Label}" Text="TIERS" Margin="0,18,0,6"/>
+            <ListBox Style="{StaticResource ChipList}" ItemsSource="{Binding TierModes}" SelectedItem="{Binding TierMode}"/>
+            <Border Background="{DynamicResource Brand.Softer}" CornerRadius="10" Padding="12,10" Margin="0,8,0,8">
+                <TextBlock Text="{Binding TierExplainer}" TextWrapping="Wrap" FontSize="12.5" Foreground="{DynamicResource App.Text}"/>
+            </Border>
+            <StackPanel Visibility="{Binding UsesTiers, Converter={StaticResource BoolToVis}}">
+                <ItemsControl ItemsSource="{Binding Tiers}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <DockPanel Margin="0,0,0,8" b:Anim.SlideInOnLoad="True">
+                                <Button DockPanel.Dock="Right" Style="{StaticResource Button.Icon}" Content="&#xE711;" ToolTip="Remove"
+                                        Command="{Binding DataContext.RemoveTierCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
+                                <ComboBox DockPanel.Dock="Left" Width="120" ItemsSource="{Binding DataContext.TierTargets, RelativeSource={RelativeSource AncestorType=UserControl}}" SelectedItem="{Binding AppliesTo}"/>
+                                <TextBlock DockPanel.Dock="Left" Text="from sales of" VerticalAlignment="Center" Margin="10,0" Foreground="{DynamicResource App.TextMuted}"/>
+                                <TextBox DockPanel.Dock="Left" Width="120" Text="{Binding Threshold, Converter={StaticResource DecimalText}}" b:Anim.SelectAllOnFocus="True"/>
+                                <TextBlock DockPanel.Dock="Left" Text="pay" VerticalAlignment="Center" Margin="10,0" Foreground="{DynamicResource App.TextMuted}"/>
+                                <TextBox DockPanel.Dock="Left" Width="80" Text="{Binding RatePercent, Converter={StaticResource DecimalText}}" b:Anim.SelectAllOnFocus="True"/>
+                                <TextBlock Text="%" VerticalAlignment="Center" Margin="6,0,0,0" Foreground="{DynamicResource App.TextMuted}"/>
+                            </DockPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <Button Style="{StaticResource Button.Ghost}" Content="+ Add tier" Command="{Binding AddTierCommand}" HorizontalAlignment="Left"/>
+            </StackPanel>
+
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,22,0,0">
+                <Button Style="{StaticResource Button.Ghost}" Content="Cancel" Command="{Binding CancelCommand}" Margin="0,0,8,0"/>
+                <Button Style="{StaticResource Button.Primary}" Content="Save plan" Command="{Binding SaveCommand}"/>
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

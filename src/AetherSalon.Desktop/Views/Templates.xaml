@@ -12,6 +12,9 @@
     <DataTemplate DataType="{x:Type vm:ClientEditorViewModel}"><d:ClientEditorView/></DataTemplate>
     <DataTemplate DataType="{x:Type vm:FormulaEditorViewModel}"><d:FormulaEditorView/></DataTemplate>
     <DataTemplate DataType="{x:Type vm:PickClientDialogViewModel}"><d:PickClientDialogView/></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:StaffViewModel}"><v:StaffView/></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:StaffEditorViewModel}"><d:StaffEditorView/></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:CommissionPlanEditorViewModel}"><d:CommissionPlanEditorView/></DataTemplate>
 
     <DataTemplate DataType="{x:Type vm:AppointmentEditorViewModel}"><d:AppointmentEditorView/></DataTemplate>
     <DataTemplate DataType="{x:Type vm:WalkInViewModel}"><d:WalkInView/></DataTemplate>

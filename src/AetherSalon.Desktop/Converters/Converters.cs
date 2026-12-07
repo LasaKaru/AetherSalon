@@ -191,3 +191,15 @@ public sealed class AllTrueToVisibilityConverter : IMultiValueConverter
 
     public object[] ConvertBack(object value, Type[] targetTypes, object? parameter, CultureInfo culture) => throw new NotSupportedException();
 }
+
+/// <summary>Visible when all bound values have the same text (case-insensitive) — e.g. the selected colour swatch.</summary>
+public sealed class SameTextToVisibilityConverter : IMultiValueConverter
+{
+    public object Convert(object[] values, Type targetType, object? parameter, CultureInfo culture)
+    {
+        var texts = values.Select(v => v?.ToString() ?? "").ToList();
+        return texts.Count > 1 && texts.All(t => string.Equals(t, texts[0], StringComparison.OrdinalIgnoreCase)) ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    public object[] ConvertBack(object value, Type[] targetTypes, object? parameter, CultureInfo culture) => throw new NotSupportedException();
+}
